@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas RE — Insurance Dashboard 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #F0F2F5;
+  --surface: #FFFFFF;
+  --surface2: #F7F8FA;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --ink: #111827;
+  --ink2: #374151;
+  --ink3: #6B7280;
+  --ink4: #9CA3AF;
+  --blue: #1D4ED8;
+  --blue-lt: #EFF6FF;
+  --blue-mid: #3B82F6;
+  --green: #15803D;
+  --green-lt: #F0FDF4;
+  --green-mid: #22C55E;
+  --amber: #B45309;
+  --amber-lt: #FFFBEB;
+  --amber-mid: #F59E0B;
+  --red: #B91C1C;
+  --red-lt: #FEF2F2;
+  --red-mid: #EF4444;
+  --purple: #6D28D9;
+  --purple-lt: #F5F3FF;
+  --teal: #0F766E;
+  --teal-lt: #F0FDFA;
+  --r: 10px;
+  --rs: 6px;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 0 0 1px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04);
+  --font: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 13px; line-height: 1.5; min-height: 100vh; }
+
+/* HEADER */
+.header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; height: 58px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+.logo { display: flex; align-items: center; gap: 11px; }
+.logo-mark { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #1D4ED8, #15803D); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: -.3px; }
+.logo-name { font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -.3px; }
+.logo-sub { font-size: 11px; color: var(--ink3); margin-top: 1px; }
+.header-kpis { display: flex; gap: 0; }
+.hkpi { padding: 0 18px; border-left: 1px solid var(--border); text-align: right; }
+.hkpi-n { font-size: 17px; font-weight: 700; letter-spacing: -.5px; }
+.hkpi-l { font-size: 10px; color: var(--ink3); text-transform: uppercase; letter-spacing: .5px; margin-top: 1px; }
+.blue { color: var(--blue-mid); } .green { color: var(--green-mid); } .red { color: var(--red-mid); } .amber { color: var(--amber-mid); }
+
+/* NAV */
+.nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; gap: 0; }
+.ntab { padding: 11px 16px; font-size: 12.5px; font-weight: 500; color: var(--ink3); cursor: pointer; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; white-space: nowrap; display: flex; align-items: center; gap: 6px; background: none; border-top: none; border-left: none; border-right: none; }
+.ntab:hover { color: var(--ink2); }
+.ntab.on { color: var(--blue); border-bottom-color: var(--blue); }
+.nbadge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px; background: #EFF6FF; color: var(--blue); }
+.ntab:not(.on) .nbadge { background: var(--surface2); color: var(--ink4); }
+
+/* LAYOUT */
+.layout { display: flex; min-height: calc(100vh - 105px); }
+.main { flex: 1; padding: 24px 28px; overflow-y: auto; }
+.aside { width: 320px; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: calc(100vh - 105px); position: sticky; top: 105px; height: calc(100vh - 105px); }
+
+/* PANELS */
+.panel { display: none; } .panel.on { display: block; }
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.kpi-card { background: var(--surface); border-radius: var(--r); border: 1px solid var(--border); padding: 18px 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.kpi-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: var(--r) var(--r) 0 0; }
+.kpi-card.blue::after { background: var(--blue-mid); }
+.kpi-card.green::after { background: var(--green-mid); }
+.kpi-card.red::after { background: var(--red-mid); }
+.kpi-card.amber::after { background: var(--amber-mid); }
+.kpi-n { font-size: 28px; font-weight: 700; letter-spacing: -1px; color: var(--ink); margin-top: 4px; }
+.kpi-l { font-size: 11px; color: var(--ink3); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+.kpi-sub { font-size: 11px; color: var(--ink4); margin-top: 4px; }
+
+/* CHARTS GRID */
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+.chart-card { background: var(--surface); border-radius: var(--r); border: 1px solid var(--border); padding: 20px; box-shadow: var(--shadow); }
+.chart-title { font-size: 12px; font-weight: 600; color: var(--ink2); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 16px; }
+.chart-wrap { position: relative; }
+
+/* KANBAN */
+.kan { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.kcol { background: var(--surface2); border-radius: var(--r); border: 1px solid var(--border); overflow: hidden; }
+.khead { padding: 10px 14px; font-size: 10.5px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.kbadge { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
+.kbody { padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 80px; }
+.kcard { background: var(--surface); border-radius: var(--rs); border: 1px solid var(--border); border-left-width: 3px; padding: 9px 11px 9px 13px; cursor: pointer; transition: box-shadow .12s, transform .1s; }
+.kcard:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.kcard.sel { box-shadow: var(--shadow-md); background: var(--blue-lt); }
+.kc-name { font-size: 11px; font-weight: 600; color: var(--ink); line-height: 1.3; margin-bottom: 2px; }
+.kc-cov { font-size: 10px; color: var(--ink4); }
+.kc-amt { font-size: 10.5px; font-weight: 600; margin-top: 5px; }
+.kempty { font-size: 11px; color: var(--ink4); text-align: center; padding: 14px 8px; }
+
+.col-pend .khead { color: var(--ink3); }
+.col-pend .kbadge { background: #F3F4F6; color: var(--ink3); }
+.col-pend .kcard { border-left-color: #D1D5DB; }
+.col-pend .kc-amt { color: var(--ink3); }
+.col-cafc .khead { color: var(--purple); }
+.col-cafc .kbadge { background: var(--purple-lt); color: var(--purple); }
+.col-cafc .kcard { border-left-color: #8B5CF6; }
+.col-cafc .kc-amt { color: var(--purple); }
+.col-cafa .khead { color: var(--blue); }
+.col-cafa .kbadge { background: var(--blue-lt); color: var(--blue); }
+.col-cafa .kcard { border-left-color: var(--blue-mid); }
+.col-cafa .kc-amt { color: var(--blue); }
+.col-prc .khead { color: var(--amber); }
+.col-prc .kbadge { background: var(--amber-lt); color: var(--amber); }
+.col-prc .kcard { border-left-color: var(--amber-mid); }
+.col-prc .kc-amt { color: var(--amber); }
+.col-poe .khead { color: var(--green); }
+.col-poe .kbadge { background: var(--green-lt); color: var(--green); }
+.col-poe .kcard { border-left-color: var(--green-mid); }
+.col-poe .kc-amt { color: var(--green); }
+
+/* PILLS */
+.pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 500; white-space: nowrap; }
+.p-pend { background: #F3F4F6; color: var(--ink3); }
+.p-cafc { background: var(--purple-lt); color: var(--purple); }
+.p-cafa { background: var(--blue-lt); color: var(--blue); }
+.p-prc { background: var(--amber-lt); color: var(--amber); }
+.p-poe { background: var(--green-lt); color: var(--green); }
+.p-paid { background: var(--green-lt); color: var(--green); }
+.p-due { background: var(--red-lt); color: var(--red); }
+.ctag { display: inline-flex; padding: 1px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+.ct-Brazil { background: #DCFCE7; color: #166534; }
+.ct-Chile { background: #DBEAFE; color: #1E40AF; }
+.ct-Mexico { background: #FEF9C3; color: #854D0E; }
+.ct-Uruguay { background: #EDE9FE; color: #5B21B6; }
+.ct-Colombia { background: #FFE4E6; color: #9F1239; }
+
+/* TABLE */
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tbl th { background: var(--surface2); padding: 8px 12px; text-align: left; font-size: 10px; font-weight: 600; color: var(--ink3); text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--border); white-space: nowrap; position: sticky; top: 0; z-index: 5; }
+.tbl td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tbl tr:hover td { background: var(--surface2); cursor: pointer; }
+.tbl tr.sel td { background: var(--blue-lt); }
+.mono { font-family: var(--mono); font-size: 10px; color: var(--ink3); }
+
+/* SECTION CARD */
+.sec-card { background: var(--surface); border-radius: var(--r); border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
+.sec-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.sec-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.sec-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+.sec-body { padding: 20px; }
+.tbl-wrap { overflow-x: auto; }
+
+/* OVERVIEW BARS */
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-lab { width: 86px; font-size: 11px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-trk { flex: 1; background: var(--surface2); border-radius: 4px; height: 8px; overflow: hidden; }
+.bar-fil { height: 100%; border-radius: 4px; transition: width .4s ease; }
+.bar-val { width: 58px; font-size: 10.5px; color: var(--ink3); text-align: right; font-weight: 500; }
+
+/* ALERTS */
+.alert { border-radius: var(--rs); padding: 10px 14px; font-size: 12px; margin-bottom: 8px; border: 1px solid; display: flex; align-items: flex-start; gap: 10px; }
+.alert.am { background: var(--amber-lt); border-color: #FCD34D; color: #78350F; }
+.alert.rd { background: var(--red-lt); border-color: #FCA5A5; color: #7F1D1D; }
+.alert.pu { background: var(--purple-lt); border-color: #C4B5FD; color: #4C1D95; }
+.alert-icon { font-size: 15px; flex-shrink: 0; margin-top: 0; }
+
+/* FILTER BAR */
+.fbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.fbar label { font-size: 11px; color: var(--ink3); font-weight: 500; }
+select, .finput { height: 32px; background: var(--surface); border: 1px solid var(--border2); color: var(--ink); padding: 0 10px; border-radius: var(--rs); font-size: 12px; font-family: var(--font); outline: none; transition: border-color .15s; }
+select:focus, .finput:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+.finput { width: 200px; }
+.btn-ghost { height: 32px; padding: 0 12px; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--rs); font-size: 12px; color: var(--ink2); cursor: pointer; font-family: var(--font); transition: background .12s; }
+.btn-ghost:hover { background: var(--surface2); }
+
+/* PROCESS STEPS */
+.steps { margin: 4px 0 8px; }
+.step { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.step:last-child { border-bottom: none; }
+.sdot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; flex-shrink: 0; margin-top: 1px; border: 2px solid; }
+.sdot.done { background: var(--green-mid); border-color: var(--green-mid); color: #fff; }
+.sdot.act { background: var(--amber-lt); border-color: var(--amber-mid); color: var(--amber); }
+.sdot.todo { background: var(--surface2); border-color: #D1D5DB; color: var(--ink4); }
+.sn { font-size: 11.5px; font-weight: 600; color: var(--ink); }
+.sd { font-size: 10.5px; color: var(--ink3); margin-top: 2px; }
+
+/* DETAIL PANEL */
+.det-pane { flex: 1; overflow-y: auto; padding: 16px; }
+.det-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--ink4); font-size: 12px; text-align: center; gap: 8px; padding: 20px; }
+.det-empty-ico { font-size: 28px; opacity: .35; }
+.det-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.det-sub { font-size: 11px; color: var(--ink3); margin-top: 3px; }
+.det-close { background: none; border: none; cursor: pointer; color: var(--ink3); font-size: 18px; line-height: 1; padding: 2px; }
+.det-close:hover { color: var(--ink); }
+.d-sec { font-size: 9.5px; font-weight: 600; color: var(--ink3); text-transform: uppercase; letter-spacing: .5px; margin: 12px 0 6px; }
+.d-sec:first-child { margin-top: 0; }
+.d-f { margin-bottom: 7px; }
+.d-l { font-size: 10px; color: var(--ink4); margin-bottom: 1px; }
+.d-v { font-size: 12px; font-weight: 500; color: var(--ink); word-break: break-word; }
+.money2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.mbox { background: var(--surface2); border-radius: var(--rs); padding: 10px 12px; border: 1px solid var(--border); }
+.mbox-n { font-size: 16px; font-weight: 700; color: var(--blue-mid); letter-spacing: -.3px; }
+.mbox-l { font-size: 9.5px; color: var(--ink3); text-transform: uppercase; letter-spacing: .3px; margin-top: 2px; }
+.oracle-warn { background: var(--amber-lt); border: 1px solid #FCD34D; border-radius: var(--rs); padding: 8px 12px; font-size: 11px; color: #78350F; margin-bottom: 10px; }
+.det-btn { width: 100%; margin-top: 10px; padding: 8px; background: var(--blue-lt); border: 1px solid #BFDBFE; border-radius: var(--rs); color: var(--blue); font-size: 12px; font-weight: 500; cursor: pointer; font-family: var(--font); transition: background .12s; }
+.det-btn:hover { background: #DBEAFE; }
+
+/* AI CHAT */
+.chat-header { padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 12.5px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.chat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-mid); animation: pulse 2.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.chat-msgs { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; background: var(--surface2); }
+.msg { max-width: 100%; }
+.msg-bubble { padding: 9px 13px; border-radius: 12px; font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.msg.ai .msg-bubble { background: var(--surface); border: 1px solid var(--border); border-radius: 3px 12px 12px 12px; color: var(--ink); }
+.msg.user .msg-bubble { background: var(--blue); color: #fff; border-radius: 12px 12px 3px 12px; margin-left: 16px; }
+.msg-time { font-size: 9.5px; color: var(--ink4); margin-top: 3px; padding: 0 2px; }
+.msg.user .msg-time { text-align: right; }
+.chat-bottom { background: var(--surface); border-top: 1px solid var(--border); padding: 12px 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.chip { background: var(--surface2); border: 1px solid var(--border2); color: var(--ink2); padding: 3px 10px; border-radius: 14px; font-size: 10.5px; cursor: pointer; transition: all .12s; font-family: var(--font); }
+.chip:hover { background: var(--blue-lt); color: var(--blue); border-color: #BFDBFE; }
+.chat-row { display: flex; gap: 8px; }
+.chat-ta { flex: 1; background: var(--surface2); border: 1px solid var(--border2); color: var(--ink); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-family: var(--font); resize: none; outline: none; min-height: 38px; max-height: 100px; transition: border-color .15s, box-shadow .15s; }
+.chat-ta:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+.chat-send { width: 38px; height: 38px; border-radius: 8px; background: var(--blue-mid); border: none; color: #fff; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .12s; font-family: var(--font); }
+.chat-send:hover { background: var(--blue); }
+.chat-send:disabled { background: #D1D5DB; cursor: not-allowed; }
+.loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+.loading-dots span { width: 5px; height: 5px; background: var(--blue-mid); border-radius: 50%; animation: bop .7s ease-in-out infinite; }
+.loading-dots span:nth-child(2){animation-delay:.15s}
+.loading-dots span:nth-child(3){animation-delay:.3s}
+@keyframes bop { 0%,80%,100%{transform:scale(0)} 40%{transform:scale(1)} }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 5px; }
+
+/* TIMELINE */
+.timeline { position: relative; padding-left: 20px; }
+.timeline::before { content:''; position:absolute; left:6px; top:0; bottom:0; width:2px; background: var(--border); border-radius:2px; }
+.tl-item { position:relative; padding: 0 0 16px 20px; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-dot { position:absolute; left:-14px; top:3px; width:14px; height:14px; border-radius:50%; border:2px solid var(--surface); }
+.tl-date { font-size:10px; color:var(--ink3); font-weight:500; margin-bottom:3px; }
+.tl-title { font-size:12px; font-weight:600; color:var(--ink); }
+.tl-sub { font-size:11px; color:var(--ink3); margin-top:1px; }
+
+/* LEGEND */
+.legend { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+.leg-item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--ink2); }
+.leg-dot { width:10px; height:10px; border-radius:2px; flex-shrink:0; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">AR</div>
+    <div>
+      <div class="logo-name">Atlas Renewable Energy</div>
+      <div class="logo-sub">Insurance Payment Dashboard · 2026/2027</div>
+    </div>
+  </div>
+  <div class="header-kpis">
+    <div class="hkpi"><div class="hkpi-n blue">$8.6M</div><div class="hkpi-l">Total primas USD</div></div>
+    <div class="hkpi"><div class="hkpi-n" style="color:var(--ink)">59</div><div class="hkpi-l">Registros CAF</div></div>
+    <div class="hkpi"><div class="hkpi-n green">3</div><div class="hkpi-l">POs enviadas</div></div>
+    <div class="hkpi"><div class="hkpi-n red">5</div><div class="hkpi-l">D&O pendientes</div></div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav">
+    <button class="ntab on" data-p="overview" onclick="sw(this)">Overview</button>
+    <button class="ntab" data-p="kanban" onclick="sw(this)">Kanban CAF <span class="nbadge">59</span></button>
+    <button class="ntab" data-p="tabla" onclick="sw(this)">Tabla detalle</button>
+    <button class="ntab" data-p="do" onclick="sw(this)">D&O Payments <span class="nbadge">12</span></button>
+    <button class="ntab" data-p="fup" onclick="sw(this)">FUP Willis <span class="nbadge">31</span></button>
+  </div>
+</nav>
+
+<div class="layout">
+<div class="main" id="main">
+
+<!-- OVERVIEW -->
+<div class="panel on" id="panel-overview">
+  <div class="kpi-grid">
+    <div class="kpi-card blue">
+      <div class="kpi-l">Total primas plan</div>
+      <div class="kpi-n" style="color:var(--blue-mid)">$8.6M</div>
+      <div class="kpi-sub">59 registros · 5 países</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-l">POs enviadas</div>
+      <div class="kpi-n" style="color:var(--green-mid)">3</div>
+      <div class="kpi-sub">Boa Sorte · Draco · Vista Alegre</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-l">D&O sin pagar</div>
+      <div class="kpi-n" style="color:var(--red-mid)">5</div>
+      <div class="kpi-sub">Total due: $34,651</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-l">Pólizas sin emitir</div>
+      <div class="kpi-n" style="color:var(--amber-mid)">25</div>
+      <div class="kpi-sub">FUP Willis pendientes</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Primas por país (USD)</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="chart-country" role="img" aria-label="Gráfico de barras: primas por país. Brazil $4.7M, Chile $2.6M, Mexico $763k, Colombia $336k, Uruguay $167k">Primas: Brazil $4.7M, Chile $2.6M, Mexico $763k, Colombia $336k, Uruguay $167k</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Avance del proceso CAF</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#8B5CF6"></span>CAF Creado (35)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#3B82F6"></span>CAF Aprobado (6)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#F59E0B"></span>PR Creada (4)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#22C55E"></span>PO Enviada (3)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#9CA3AF"></span>Pendiente (11)</span>
+      </div>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="chart-status" role="img" aria-label="Gráfico dona: estado del proceso. CAF Creado 35, Pendiente 11, CAF Aprobado 6, PR Creada 4, PO Enviada 3">Estado: CAF Creado 35, Pendiente 11, CAF Aprobado 6, PR Creada 4, PO Enviada 3</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Primas por tipo de cobertura</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#1D4ED8"></span>PDBI / OAR ($8.3M)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#0F766E"></span>TPL / RC ($264k)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#7C3AED"></span>PVT ($98k)</span>
+      </div>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="chart-cov" role="img" aria-label="Gráfico dona: por cobertura. PDBI $8.3M, TPL $264k, PVT $98k">Cobertura: PDBI $8.3M, TPL $264k, PVT $98k</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Línea de tiempo — hitos junio 2026</div>
+      <div class="timeline" id="timeline-box"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-head">
+      <div><div class="sec-title">Alertas activas</div><div class="sec-sub">Requieren atención inmediata</div></div>
+    </div>
+    <div class="sec-body">
+      <div class="alert am"><span class="alert-icon">⚠️</span><div><strong>Uruguay — Naranjal (Colidim S.A)</strong><br>Sin fondos en Oracle. Esperando respuesta de Malcolm (FP&A) para transferencia intercompany. Centros: 511300002 / 611800002.</div></div>
+      <div class="alert rd"><span class="alert-icon">🔴</span><div><strong>5 pagos D&O pendientes</strong><br>Chile Local D&O Ext. 1 · Colombia 2023 Renewal · Chile Local D&O 2024 AIG · Mexico Local D&O 2024 · Brasil Local D&O (R$ 23,799)</div></div>
+      <div class="alert pu"><span class="alert-icon">📋</span><div><strong>11 registros CAF sin iniciar</strong><br>México: Guajiro PDBI y La Pimienta PDBI pendientes de CAF. Chile/Uruguay/Colombia: verificar regla &lt;$22k para PR directa.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- KANBAN -->
+<div class="panel" id="panel-kanban">
+  <div class="fbar">
+    <label>País</label>
+    <select id="fp" onchange="rk()">
+      <option value="">Todos</option>
+      <option>Brazil</option><option>Chile</option><option>Mexico</option><option>Uruguay</option><option>Colombia</option>
+    </select>
+    <label>Cobertura</label>
+    <select id="fc" onchange="rk()">
+      <option value="">Todas</option>
+      <option>PDBI / OAR</option><option>TPL / RC</option><option>PVT</option>
+    </select>
+    <input class="finput" id="fs" placeholder="🔍 Buscar activo..." oninput="rk()">
+    <button class="btn-ghost" onclick="cf()">Limpiar</button>
+  </div>
+  <div class="kan" id="kb"></div>
+  <div id="det-k"></div>
+</div>
+
+<!-- TABLA -->
+<div class="panel" id="panel-tabla">
+  <div class="fbar">
+    <input class="finput" id="fts" placeholder="🔍 Buscar..." oninput="rt()" style="width:220px">
+    <select id="ftp" onchange="rt()"><option value="">Todos los países</option><option>Brazil</option><option>Chile</option><option>Mexico</option><option>Uruguay</option><option>Colombia</option></select>
+    <select id="ftst" onchange="rt()"><option value="">Todos los estados</option><option>CAF Creado</option><option>CAF Aprobado</option><option>PR Creada</option><option>PO Enviada</option><option>Pendiente</option></select>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl"><thead><tr>
+      <th>País</th><th>Activo</th><th>Cobertura</th><th>Proveedor</th>
+      <th>CAF N°</th><th>PR</th><th>PO</th><th>USD</th><th>Estado</th>
+    </tr></thead><tbody id="tb"></tbody></table>
+  </div>
+  <div id="det-t"></div>
+</div>
+
+<!-- D&O -->
+<div class="panel" id="panel-do">
+  <div class="sec-card">
+    <div class="sec-head">
+      <div><div class="sec-title">D&O Payment Tracking</div><div class="sec-sub">GIP Helios Holding Luxco + Atlas local policies · Chubb / AIG</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl"><thead><tr>
+        <th>#</th><th>Documento</th><th>Billed Party</th><th>Referencia</th>
+        <th>Cobertura</th><th>Período</th><th>Monto</th><th>Estado</th><th>Comentario Atlas</th>
+      </tr></thead><tbody id="tdo"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- FUP -->
+<div class="panel" id="panel-fup">
+  <div class="sec-card">
+    <div class="sec-head">
+      <div><div class="sec-title">FUP Willis — Emisión & documentación</div><div class="sec-sub">Operational Assets 2025 · Pólizas, BLOU, Lender Endorsements</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl"><thead><tr>
+        <th>Activo</th><th>País</th><th>Riesgo</th><th>Asegurador</th>
+        <th>Póliza emitida</th><th>IBLOU</th><th>RBLOU</th><th>Lender Ins.</th><th>PO / PR</th><th>Comentario</th>
+      </tr></thead><tbody id="tfup"></tbody></table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- SIDEBAR -->
+<aside class="aside">
+  <div class="chat-header">
+    <div class="chat-dot"></div>
+    Asistente IA — Atlas Insurance
+  </div>
+  <div id="det-area"></div>
+  <div class="chat-msgs" id="chat-msgs">
+    <div class="msg ai">
+      <div class="msg-bubble">Hola 👋 Soy tu asistente de seguros para Atlas Renewable Energy.
+
+Tengo acceso a los <strong>59 registros CAF</strong>, <strong>12 pagos D&O</strong> y <strong>44 activos FUP Willis</strong> — con un total de <strong>$8.6M USD</strong> en primas.
+
+Haz clic en cualquier card del Kanban para ver el proceso, o escríbeme lo que necesitas.</div>
+      <div class="msg-time">ahora</div>
+    </div>
+  </div>
+  <div class="chat-bottom">
+    <div class="chips">
+      <div class="chip" onclick="sh(this)">¿Qué tiene PO pendiente?</div>
+      <div class="chip" onclick="sh(this)">Estado Brasil</div>
+      <div class="chip" onclick="sh(this)">¿Qué necesita FP&A?</div>
+      <div class="chip" onclick="sh(this)">D&O vencidos</div>
+      <div class="chip" onclick="sh(this)">Proceso Brasil vs resto</div>
+    </div>
+    <div class="chat-row">
+      <textarea class="chat-ta" id="chat-in" placeholder="Escribe tu pregunta..."
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sm()}"
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+      <button class="chat-send" id="chat-btn" onclick="sm()">&#8593;</button>
+    </div>
+  </div>
+</aside>
+</div>
+
+<script>
+const FL={Brazil:'🇧🇷',Chile:'🇨🇱',Mexico:'🇲🇽',Uruguay:'🇺🇾',Colombia:'🇨🇴'};
+const SS=['Pendiente','CAF Creado','CAF Aprobado','PR Creada','PO Enviada'];
+const KCL={Pendiente:'col-pend','CAF Creado':'col-cafc','CAF Aprobado':'col-cafa','PR Creada':'col-prc','PO Enviada':'col-poe'};
+const PCL={Pendiente:'p-pend','CAF Creado':'p-cafc','CAF Aprobado':'p-cafa','PR Creada':'p-prc','PO Enviada':'p-poe','Contabilizada':'p-poe','Sin CAF (PR Directa)':'p-pend'};
+const fmt=n=>n?'$'+Math.round(n).toLocaleString('en-US'):'—';
+const pill=s=>`<span class="pill ${PCL[s]||'p-pend'}">${s}</span>`;
+const bi=v=>{if(!v||v==='')return'<span style="color:#9CA3AF">—</span>';const l=v.toLowerCase();if(['yes','ok','emitida'].includes(l))return'<span style="color:#15803D;font-weight:600">✓</span>';if(['no','pendiente'].includes(l))return'<span style="color:#B91C1C">✗</span>';if(['n/a','na'].includes(l))return'<span style="color:#9CA3AF">N/A</span>';return`<span style="color:#B45309">${v}</span>`;};
+const tr=(t,n=24)=>t&&t.length>n?t.slice(0,n)+'…':(t||'—');
+
+const CAF=[
+  {s:'CAF Creado',p:'Brazil',a:'AcauaOnshore Wind Farm',cob:'PDBI / OAR',usd:280253,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'AcauaOnshore Wind Farm',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Aimorés HPP',cob:'PDBI / OAR',usd:158607,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Aimorés HPP',prov:'Starr Internacional',obs:''},
+  {s:'CAF Aprobado',p:'Brazil',a:'Atlas Brasil Comercializadora',cob:'TPL / RC',usd:1002,caf:'BPBR2-01700',pr:'',po:'',fc:'28.05.2026',ac:'03.06.2026',fp:'',ap:'',fpo:'',ent:'Atlas Brasil Comercializadora de Energia',prov:'Fator Seguradora',obs:''},
+  {s:'PO Enviada',p:'Brazil',a:'Boa Sorte PV Solar Plant',cob:'PDBI / OAR',usd:442972,caf:'BPBR2-01673',pr:'PRBS8-00096',po:'POBS8-00371',fc:'25.05.2026',ac:'29.05.2026',fp:'08.06.2026',ap:'12.06.2026',fpo:'17.06.2026',ent:'Boa Sorte PV Solar Plant',prov:'Starr Internacional',obs:''},
+  {s:'PR Creada',p:'Brazil',a:'Boa Sorte PV Solar Plant',cob:'TPL / RC',usd:18643,caf:'BPBR2-01700',pr:'PRBS10-00106',po:'',fc:'28.05.2026',ac:'03.06.2026',fp:'19.06.2026',ap:'',fpo:'',ent:'Boa Sorte PV Solar Plant',prov:'Fator Seguradora',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Brejinhos A Wind Farm',cob:'PDBI / OAR',usd:54458,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Brejinhos A Onshore Wind Farm',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Brejinhos B Wind Farm',cob:'PDBI / OAR',usd:59643,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Brejinhos B Onshore Wind Farm',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Caetite shared Wind Farm',cob:'PDBI / OAR',usd:18098,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Caetite shared Onshore Wind Farm',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Caetité D Wind Farm',cob:'PDBI / OAR',usd:71196,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Caetité D Onshore Wind Farm',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Caetité E Wind Farm',cob:'PDBI / OAR',usd:53585,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Caetité E Onshore Wind Farm',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Caetité F Wind Farm',cob:'PDBI / OAR',usd:35270,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Caetité F Onshore Wind Farm',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Campim Branco I HPP',cob:'PDBI / OAR',usd:105955,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Campim Branco I HPP',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Campim Branco II HPP',cob:'PDBI / OAR',usd:126312,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Campim Branco II HPP',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Candonga HPP',cob:'PDBI / OAR',usd:67023,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Candonga HPP',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Casablanca PV Solar Plant',cob:'PDBI / OAR',usd:313642,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Casablanca PV Solar Plant',prov:'Starr Internacional',obs:''},
+  {s:'CAF Aprobado',p:'Brazil',a:'Casablanca PV Solar Plant',cob:'TPL / RC',usd:14514,caf:'BPBR2-01700',pr:'',po:'',fc:'28.05.2026',ac:'03.06.2026',fp:'',ap:'',fpo:'',ent:'Casablanca PV Solar Plant',prov:'Fator Seguradora',obs:''},
+  {s:'PO Enviada',p:'Brazil',a:'Draco PV Solar Plant',cob:'PDBI / OAR',usd:463901,caf:'BPBR2-01673',pr:'PRDRA11-00136',po:'PODRA7-00226',fc:'25.05.2026',ac:'29.05.2026',fp:'03.05.2026',ap:'08.06.2026',fpo:'17.06.2026',ent:'Draco PV Solar Plant',prov:'Starr Internacional',obs:''},
+  {s:'CAF Aprobado',p:'Brazil',a:'Draco PV Solar Plant',cob:'TPL / RC',usd:16107,caf:'BPBR2-01700',pr:'',po:'',fc:'28.05.2026',ac:'03.06.2026',fp:'',ap:'',fpo:'',ent:'Draco PV Solar Plant',prov:'Fator Seguradora',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Funil HPP',cob:'PDBI / OAR',usd:85830,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Funil HPP',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Gravier Wind Farm',cob:'PDBI / OAR',usd:154345,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Gravier Onshore Wind Farm',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Igarapava HPP',cob:'PDBI / OAR',usd:96982,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Igarapava HPP',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Jacaranda PV Solar Plant',cob:'PDBI / OAR',usd:158436,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Jacaranda PV Solar Plant',prov:'Starr Internacional',obs:''},
+  {s:'CAF Aprobado',p:'Brazil',a:'Jacaranda PV Solar Plant',cob:'TPL / RC',usd:7277,caf:'BPBR2-01700',pr:'',po:'',fc:'28.05.2026',ac:'03.06.2026',fp:'',ap:'',fpo:'',ent:'Jacaranda PV Solar Plant',prov:'Fator Seguradora',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Luiz Carlos PV Solar Plant',cob:'PDBI / OAR',usd:334351,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Luiz Carlos PV Solar Plant',prov:'Starr Internacional',obs:''},
+  {s:'CAF Aprobado',p:'Brazil',a:'Luiz Carlos PV Solar Plant',cob:'TPL / RC',usd:13652,caf:'BPBR2-01700',pr:'',po:'',fc:'28.05.2026',ac:'03.06.2026',fp:'',ap:'',fpo:'',ent:'Luiz Carlos PV Solar Plant',prov:'Fator Seguradora',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Porto Estrela HPP',cob:'PDBI / OAR',usd:50312,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Porto Estrela HPP',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Santo Inacio Wind Farm',cob:'PDBI / OAR',usd:208805,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Santo Inacio Onshore Wind Farm',prov:'Starr Internacional',obs:''},
+  {s:'CAF Creado',p:'Brazil',a:'Sol do Cerrado Solar Plant',cob:'PDBI / OAR',usd:637308,caf:'BPBR2-01673',pr:'',po:'',fc:'25.05.2026',ac:'',fp:'',ap:'',fpo:'',ent:'Sol do Cerrado PV Solar Plant',prov:'Starr Internacional',obs:''},
+  {s:'PO Enviada',p:'Brazil',a:'Vista Alegre Solar Plant',cob:'PDBI / OAR',usd:662788,caf:'BPBR2-01673',pr:'POVA10-00285',po:'POVA10-00285',fc:'25.05.2026',ac:'',fp:'10.06.2026',ap:'16.06.2026',fpo:'17.06.2026',ent:'Vista Alegre PV Solar Plant',prov:'Starr Internacional',obs:''},
+  {s:'CAF Aprobado',p:'Brazil',a:'Vista Alegre Solar Plant',cob:'TPL / RC',usd:29037,caf:'BPBR2-01700',pr:'',po:'',fc:'28.05.2026',ac:'03.06.2026',fp:'',ap:'',fpo:'',ent:'Vista Alegre PV Solar Plant',prov:'Fator Seguradora',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'BESS del Desierto Plant',cob:'PDBI / OAR',usd:435421,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Bess Del Desierto SpA',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'BESS del Desierto Plant',cob:'TPL / RC',usd:8900,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Bess Del Desierto SpA',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'Quilapilun PV Solar Plant',cob:'PDBI / OAR',usd:167744,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Chungungo S.A.',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'Quilapilun PV Solar Plant',cob:'TPL / RC',usd:14823,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Chungungo S.A.',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'Copiapo PV Solar & BESS',cob:'PDBI / OAR',usd:614864,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Copiapó SpA',prov:'Orion Seguros Generales',obs:''},
+  {s:'Pendiente',p:'Chile',a:'Copiapo PV Solar & BESS',cob:'TPL / RC',usd:8900,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Copiapó SpA',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'Estepa I PV Solar & BESS',cob:'PDBI / OAR',usd:528973,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Estepa I BESS Plant',prov:'Orion Seguros Generales',obs:''},
+  {s:'Pendiente',p:'Chile',a:'Estepa I PV Solar & BESS',cob:'TPL / RC',usd:15682,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Estepa I BESS Plant',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'Estepa II BESS Plant',cob:'PDBI / OAR',usd:282756,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'ESTEPA SOLAR SPA',prov:'Orion Seguros Generales',obs:''},
+  {s:'Pendiente',p:'Chile',a:'Estepa II BESS Plant',cob:'TPL / RC',usd:0,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'ESTEPA SOLAR SPA',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'Javiera PV Solar Plant',cob:'PDBI / OAR',usd:188191,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Javiera SpA',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'Javiera PV Solar Plant',cob:'TPL / RC',usd:12401,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Javiera SpA',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'Sol del Desierto Solar Plant',cob:'PDBI / OAR',usd:347794,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Sol Del Desierto SpA',prov:'Orion Seguros Generales',obs:''},
+  {s:'CAF Creado',p:'Chile',a:'Sol del Desierto Solar Plant',cob:'TPL / RC',usd:14084,caf:'BPCL1-01301',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Sol Del Desierto SpA',prov:'Orion Seguros Generales',obs:''},
+  {s:'Pendiente',p:'Mexico',a:'Guajiro PV Solar Plant',cob:'PDBI / OAR',usd:124865,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Vega Solar 6 Sapi de C.V',prov:'Mapfre México',obs:''},
+  {s:'CAF Creado',p:'Mexico',a:'Guajiro PV Solar Plant',cob:'PVT',usd:9612,caf:'BPMX1-00633',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Vega Solar 6 Sapi de C.V',prov:'Grupo Mexicano de Seguros',obs:''},
+  {s:'CAF Creado',p:'Mexico',a:'Guajiro PV Solar Plant',cob:'TPL / RC',usd:7737,caf:'BPMX1-00633',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Vega Solar 6 Sapi de C.V',prov:'Grupo Mexicano de Seguros',obs:''},
+  {s:'Pendiente',p:'Mexico',a:'La Pimienta PV Solar Plant',cob:'PDBI / OAR',usd:546373,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'LA PIMIENTA SOLAR S. de R.L.',prov:'Mapfre México',obs:''},
+  {s:'CAF Creado',p:'Mexico',a:'La Pimienta PV Solar Plant',cob:'PVT',usd:43616,caf:'BPMX1-00633',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'LA PIMIENTA SOLAR S. de R.L.',prov:'Grupo Mexicano de Seguros',obs:''},
+  {s:'CAF Creado',p:'Mexico',a:'La Pimienta PV Solar Plant',cob:'TPL / RC',usd:30947,caf:'BPMX1-00633',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'LA PIMIENTA SOLAR S. de R.L.',prov:'Grupo Mexicano de Seguros',obs:''},
+  {s:'Pendiente',p:'Uruguay',a:'Del Litoral PV Solar Plant',cob:'PDBI / OAR',usd:24836,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Jolipark S.A',prov:'Mapfre Uruguay',obs:''},
+  {s:'PR Creada',p:'Uruguay',a:'Del Litoral PV Solar Plant',cob:'PVT',usd:3907,caf:'Sin CAF (<$22k)',pr:'PRUY2-00107',po:'',fc:'',ac:'',fp:'18.06.2026',ap:'',fpo:'',ent:'Jolipark S.A',prov:'Seguros Sura',obs:'Fronting 7% UY'},
+  {s:'PR Creada',p:'Uruguay',a:'Del Litoral PV Solar Plant',cob:'TPL / RC',usd:6026,caf:'Sin CAF (<$22k)',pr:'PRUY2-00106',po:'',fc:'',ac:'',fp:'18.06.2026',ap:'',fpo:'',ent:'Jolipark S.A',prov:'SBI Seguros Uruguay',obs:'Fronting 7% UY. Sin CAF por monto.'},
+  {s:'Pendiente',p:'Uruguay',a:'El Naranjal PV Solar Plant',cob:'PDBI / OAR',usd:103757,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Colidim S.A',prov:'Mapfre Uruguay',obs:'Sin fondos Oracle — FP&A pendiente (Malcolm)'},
+  {s:'Pendiente',p:'Uruguay',a:'El Naranjal PV Solar Plant',cob:'PVT',usd:16419,caf:'',pr:'',po:'',fc:'',ac:'',fp:'Sin fondos',ap:'',fpo:'',ent:'Colidim S.A',prov:'Seguros Sura',obs:'Sin fondos Oracle — esperando Malcolm FP&A. Centros 511300002/611800002'},
+  {s:'PR Creada',p:'Uruguay',a:'El Naranjal PV Solar Plant',cob:'TPL / RC',usd:12325,caf:'Sin CAF (<$22k)',pr:'PRUY1-00135',po:'',fc:'',ac:'',fp:'Sin fondos',ap:'',fpo:'',ent:'Colidim S.A',prov:'SBI Seguros Uruguay',obs:'Sin fondos Oracle'},
+  {s:'Pendiente',p:'Colombia',a:'ShangriLa PV Solar Plant',cob:'PDBI / OAR',usd:281007,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Atlas Renewable Energy Colombia',prov:'MAPFRE Seguros Colombia',obs:''},
+  {s:'Pendiente',p:'Colombia',a:'ShangriLa PV Solar Plant',cob:'PVT',usd:23992,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Atlas Renewable Energy Colombia',prov:'Allianz Colombia',obs:'Fronting 7% CO'},
+  {s:'Pendiente',p:'Colombia',a:'ShangriLa PV Solar Plant',cob:'TPL / RC',usd:31458,caf:'',pr:'',po:'',fc:'',ac:'',fp:'',ap:'',fpo:'',ent:'Atlas Renewable Energy Colombia',prov:'Allianz Colombia',obs:'Fronting 7% CO'}
+];
+
+const DO=[
+  {n:'1',doc:'Primary Extension 1',party:'GIP Helios Holding Luxco',ref:'UFIMP2350341 005-001-1',cob:'Primary D&O – Additional premium',per:'6 Oct 2024 – 30 Oct 2024',mon:'USD',amt:6386.61,st:'Paid',cm:'Awaiting proof of payment'},
+  {n:'2',doc:'Primary D&O Extension 2',party:'GIP Helios Holding Luxco',ref:'UFIMP2350341 006-001-1',cob:'Primary D&O – Additional premium',per:'30 Oct 2024 – 30 Nov 2024',mon:'USD',amt:7684.93,st:'Paid',cm:'Awaiting proof of payment'},
+  {n:'3',doc:'Excess D&O Extension 1',party:'GIP Helios Holding Luxco',ref:'UFIMP2350342 002-001-1',cob:'First Excess D&O',per:'6 Oct 2024 – 30 Oct 2024',mon:'USD',amt:1912.57,st:'Paid',cm:'Awaiting proof of payment'},
+  {n:'4',doc:'Excess D&O Extension 2',party:'GIP Helios Holding Luxco',ref:'UFIMP2350342 003-002-1',cob:'First Excess D&O',per:'30 Oct 2024 – 30 Nov 2024',mon:'USD',amt:2301.37,st:'Paid',cm:'Awaiting proof of payment'},
+  {n:'5',doc:'Chile Local D&O Ext. 1',party:'Atlas Development Chile SpA',ref:'Policy Endorsement 0023138',cob:'Chile Local D&O',per:'Extended to 30 Oct 2024',mon:'USD',amt:203.49,st:'Due',cm:'PO generated - awaiting confirmation'},
+  {n:'6',doc:'Colombia 2023 Renewal',party:'GIP Helios Holding Luxco',ref:'UFIMP2350341 003-002-1',cob:'Colombia Local D&O',per:'6 Oct 2023 – 5 Oct 2024',mon:'USD',amt:2978.62,st:'Due',cm:'Awaiting internal confirmation'},
+  {n:'7',doc:'DB INVM UFIMP2550456',party:'GIP Helios Holding Luxco',ref:'UFIMP2550456 001-1',cob:'Primary D&O Liability',per:'1 Dec 2025 – 30 Nov 2026',mon:'USD',amt:64206.79,st:'Paid',cm:'PRES1-0019232 paid June 19th'},
+  {n:'8',doc:'DB INVM UFIMP2550457',party:'GIP Helios Holding Luxco',ref:'UFIMP2550457 001-1',cob:'First Excess D&O Liability',per:'1 Dec 2025 – 30 Nov 2026',mon:'USD',amt:55187.13,st:'Paid',cm:'PRES1-0019232 paid June 19th'},
+  {n:'9',doc:'DB INVM UFIMP2550458',party:'GIP Helios Holding Luxco',ref:'UFIMP2550458 001-1',cob:'Second Excess D&O Liability',per:'1 Dec 2025 – 30 Nov 2026',mon:'USD',amt:9469.34,st:'Paid',cm:'PRES1-0019232 paid June 19th'},
+  {n:'10',doc:'Chile Local D&O 2024 AIG',party:'Atlas Renewable Energy Chile SpA',ref:'Policy 0020116345',cob:'Chile Local D&O – Annual',per:'1 Dec 2024 – 30 Nov 2025',mon:'USD',amt:3570,st:'Due',cm:'To be paid June 18th'},
+  {n:'11',doc:'Mexico Local D&O 2024',party:'Atlas RE Uruguay S.A.*',ref:'DYG-000000887-0001774-001',cob:'Local D&O – Installment',per:'Not specified',mon:'USD',amt:4099.2,st:'Due',cm:'Confirmar entidad correcta'},
+  {n:'12',doc:'Brasil Local D&O',party:'Brasil Atlas Com',ref:'POL-087372026 (002)',cob:'Brasil local D&O',per:'Nov 2025 - Nov 2026',mon:'R$',amt:23799.49,st:'Due',cm:'PR pending'}
+];
+
+const FUP=[
+  {a:'BESS del Desierto',p:'Chile',r:'EW',ins:'Orion',pol:'Emitida',ib:'OK',rb:'OK',li:'N/A',po:'No',inv:'No',cm:'Not sure BLOU needed for EW.'},
+  {a:'Boa Sorte',p:'Brasil',r:'PDBI',ins:'Starr',pol:'No',ib:'',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:''},
+  {a:'Boa Sorte',p:'Brasil',r:'TPL',ins:'Fator',pol:'No',ib:'NA',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:'Certificate issued'},
+  {a:'Casa Blanca',p:'Brasil',r:'PDBI',ins:'Starr',pol:'No',ib:'',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:''},
+  {a:'Casa Blanca',p:'Brasil',r:'TPL',ins:'Fator',pol:'No',ib:'NA',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:'Certificate issued'},
+  {a:'Draco',p:'Brasil',r:'PDBI',ins:'Starr',pol:'No',ib:'',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:''},
+  {a:'Draco',p:'Brasil',r:'TPL',ins:'Fator',pol:'No',ib:'NA',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:'Certificate issued'},
+  {a:'Chungungo',p:'Chile',r:'PDBI',ins:'Orion',pol:'No',ib:'NA',rb:'NA',li:'N/A',po:'No',inv:'No',cm:''},
+  {a:'Del litoral',p:'Uruguay',r:'PDBI',ins:'Mapfre',pol:'No',ib:'Yes',rb:'',li:'Yes',po:'',inv:'',cm:'RBLOU under review LIA/Lenders'},
+  {a:'Del litoral',p:'Uruguay',r:'PV&T',ins:'SBI',pol:'Yes',ib:'Yes',rb:'',li:'Yes',po:'',inv:'',cm:'RBLOU under review'},
+  {a:'Del litoral',p:'Uruguay',r:'TPL',ins:'SBI',pol:'No',ib:'Yes',rb:'',li:'Yes',po:'',inv:'',cm:'RBLOU under review'},
+  {a:'Estepa I',p:'Chile',r:'PDBI',ins:'Orion',pol:'No',ib:'NA',rb:'NA',li:'N/A',po:'No',inv:'No',cm:''},
+  {a:'Estepa I',p:'Chile',r:'TPL',ins:'Orion',pol:'No',ib:'NA',rb:'NA',li:'N/A',po:'No',inv:'No',cm:''},
+  {a:'Shangri-La',p:'Colombia',r:'PDBI',ins:'Mapfre',pol:'No',ib:'',rb:'',li:'',po:'',inv:'No',cm:'I-RBLOU under review LIA'},
+  {a:'Shangri-La',p:'Colombia',r:'PVT',ins:'La Previsora',pol:'Yes',ib:'',rb:'',li:'',po:'',inv:'No',cm:'I-RBLOU under review'},
+  {a:'Jacarandá',p:'Brasil',r:'TPL',ins:'Fator',pol:'No',ib:'NA',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:'Certificate issued'},
+  {a:'Jacarandá',p:'Brasil',r:'PDBI',ins:'Starr',pol:'No',ib:'',rb:'',li:'',po:'PR in process',inv:'Yes',cm:''},
+  {a:'Javiera',p:'Chile',r:'PDBI',ins:'Orion',pol:'No',ib:'NA',rb:'NA',li:'N/A',po:'No',inv:'No',cm:''},
+  {a:'La Pimienta',p:'Mexico',r:'PDBI',ins:'Mapfre',pol:'No',ib:'NA',rb:'NA',li:'NA',po:'',inv:'',cm:''},
+  {a:'Luiz Carlos',p:'Brasil',r:'TPL',ins:'Fator',pol:'No',ib:'NA',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:'Certificate issued'},
+  {a:'Luiz Carlos',p:'Brasil',r:'PDBI',ins:'Starr',pol:'No',ib:'',rb:'',li:'',po:'PR in process',inv:'Yes',cm:''},
+  {a:'Naranjal',p:'Uruguay',r:'PDBI',ins:'Mapfre',pol:'No',ib:'Yes',rb:'',li:'Yes',po:'',inv:'',cm:'RBLOU under review LIA/Lenders'},
+  {a:'Naranjal',p:'Uruguay',r:'PV&T',ins:'SBI',pol:'Yes',ib:'Yes',rb:'',li:'Yes',po:'',inv:'',cm:'RBLOU under review'},
+  {a:'Naranjal',p:'Uruguay',r:'TPL',ins:'SBI',pol:'No',ib:'Yes',rb:'',li:'Yes',po:'',inv:'',cm:'RBLOU under review'},
+  {a:'Sol del Desierto',p:'Chile',r:'PDBI',ins:'Orion',pol:'No',ib:'NA',rb:'NA',li:'N/A',po:'No',inv:'No',cm:''},
+  {a:'Sol del Desierto',p:'Chile',r:'TPL',ins:'Orion',pol:'No',ib:'NA',rb:'NA',li:'N/A',po:'No',inv:'No',cm:''},
+  {a:'Vega Solar',p:'Mexico',r:'PDBI',ins:'Mapfre',pol:'No',ib:'NA',rb:'NA',li:'NA',po:'',inv:'',cm:''},
+  {a:'Vista Alegre',p:'Brasil',r:'TPL',ins:'Fator',pol:'No',ib:'NA',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:'Certificate issued'},
+  {a:'Vista Alegre',p:'Brasil',r:'PDBI',ins:'Starr',pol:'No',ib:'',rb:'NA',li:'',po:'PR in process',inv:'Yes',cm:''},
+  {a:'Campano',p:'Colombia',r:'CAR/TPL',ins:'SBC',pol:'Yes',ib:'',rb:'',li:'N/A',po:'',inv:'Yes',cm:'Paid'},
+  {a:'Copiapo BESS',p:'Chile',r:'EW',ins:'Orion',pol:'No',ib:'NA',rb:'NA',li:'N/A',po:'No',inv:'No',cm:''}
+];
+
+// TABS
+let sel=null;
+function sw(btn){
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('panel-'+btn.dataset.p).classList.add('on');
+  if(btn.dataset.p==='tabla')rt();
+  if(btn.dataset.p==='do')rdo();
+  if(btn.dataset.p==='fup')rfup();
+}
+
+// KANBAN
+function filtCAF(){
+  const p=(document.getElementById('fp')||{value:''}).value;
+  const c=(document.getElementById('fc')||{value:''}).value;
+  const s=((document.getElementById('fs')||{value:''}).value||'').toLowerCase();
+  return CAF.filter(r=>(!p||r.p===p)&&(!c||r.cob===c)&&(!s||r.a.toLowerCase().includes(s)));
+}
+function rk(){
+  const rows=filtCAF();
+  const cols={};SS.forEach(x=>cols[x]=[]);
+  rows.forEach(r=>(cols[r.s]||cols.Pendiente).push(r));
+  document.getElementById('kb').innerHTML=SS.map(st=>{
+    const items=cols[st]||[];
+    return`<div class="kcol ${KCL[st]||'col-pend'}">
+      <div class="khead"><span>${st}</span><span class="kbadge">${items.length}</span></div>
+      <div class="kbody">${items.length===0?'<div class="kempty">—</div>':items.map(r=>{
+        const gi=CAF.indexOf(r);
+        return`<div class="kcard${sel===gi?' sel':''}" id="kc${gi}" onclick="sc(${gi},'det-k')">
+          <div class="kc-name">${FL[r.p]||''} ${r.a}</div>
+          <div class="kc-cov">${r.cob}</div>
+          <div class="kc-amt">${fmt(r.usd)}</div>
+        </div>`;}).join('')}</div></div>`;}).join('');
+  if(sel!==null) showDet(sel,'det-k');
+}
+function cf(){['fp','fc','fs'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});sel=null;rk();}
+
+// TABLE
+function rt(){
+  const s=((document.getElementById('fts')||{}).value||'').toLowerCase();
+  const p=(document.getElementById('ftp')||{}).value||'';
+  const st=(document.getElementById('ftst')||{}).value||'';
+  const rows=CAF.filter(r=>(!p||r.p===p)&&(!st||r.s===st)&&(!s||(r.a+r.ent+r.caf+r.pr+r.po).toLowerCase().includes(s)));
+  document.getElementById('tb').innerHTML=rows.map(r=>{
+    const gi=CAF.indexOf(r);
+    return`<tr onclick="sc(${gi},'det-t')" class="${sel===gi?'sel':''}">
+      <td><span class="ctag ct-${r.p}">${FL[r.p]||''} ${r.p}</span></td>
+      <td style="font-weight:600" title="${r.a}">${tr(r.a,26)}</td>
+      <td>${r.cob}</td>
+      <td title="${r.prov}" style="color:var(--ink3)">${tr(r.prov,20)}</td>
+      <td class="mono">${r.caf&&r.caf.length<22?r.caf:'—'}</td>
+      <td class="mono">${r.pr?tr(r.pr,14):'—'}</td>
+      <td class="mono">${r.po?tr(r.po,14):'—'}</td>
+      <td style="font-weight:600;color:var(--blue-mid)">${fmt(r.usd)}</td>
+      <td>${pill(r.s)}</td>
+    </tr>`;}).join('');
+}
+
+// D&O
+function rdo(){
+  document.getElementById('tdo').innerHTML=DO.map(r=>`<tr>
+    <td style="color:var(--ink4);font-size:11px">${r.n}</td>
+    <td style="font-weight:600">${r.doc}</td>
+    <td title="${r.party}" style="color:var(--ink2)">${tr(r.party,24)}</td>
+    <td class="mono">${r.ref}</td>
+    <td title="${r.cob}" style="color:var(--ink2)">${tr(r.cob,28)}</td>
+    <td style="color:var(--ink3)">${r.per}</td>
+    <td style="font-weight:600;color:var(--blue-mid)">${r.mon} ${r.amt.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+    <td>${r.st==='Paid'?'<span class="pill p-paid">✓ Pagado</span>':'<span class="pill p-due">⚠ Pendiente</span>'}</td>
+    <td title="${r.cm}" style="color:var(--ink3)">${tr(r.cm,32)}</td>
+  </tr>`).join('');
+}
+
+// FUP
+function rfup(){
+  document.getElementById('tfup').innerHTML=FUP.map(r=>`<tr>
+    <td style="font-weight:600">${r.a}</td>
+    <td>${FL[r.p]||''} <span style="color:var(--ink3);font-size:10px">${r.p}</span></td>
+    <td><span class="pill p-cafc" style="font-size:10px">${r.r}</span></td>
+    <td style="color:var(--ink3)">${r.ins}</td>
+    <td>${bi(r.pol)}</td><td>${bi(r.ib)}</td><td>${bi(r.rb)}</td><td>${bi(r.li)}</td>
+    <td style="font-size:11px;color:var(--ink3)">${r.po||'—'}</td>
+    <td title="${r.cm}" style="font-size:11px;color:var(--ink3)">${tr(r.cm,28)}</td>
+  </tr>`).join('');
+}
+
+// DETAIL
+function sc(idx,target){
+  sel=idx;
+  document.querySelectorAll('.kcard').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('.tbl tr').forEach(c=>c.classList.remove('sel'));
+  const kc=document.getElementById('kc'+idx);if(kc)kc.classList.add('sel');
+  showDet(idx,target);
+  // open chat
+  document.getElementById('det-area').style.display='none';
+  document.getElementById('chat-msgs').style.display='flex';
+}
+
+function showDet(idx,target){
+  const r=CAF[idx];if(!r)return;
+  const si={'PO Enviada':3,'PR Aprobada':2,'PR Creada':2,'CAF Aprobado':1,'CAF Creado':1}[r.s]??0;
+  const steps=[
+    {n:'CAF',d:r.fc,ap:r.ac},{n:'PR',d:r.fp,ap:r.ap},
+    {n:'PO',d:r.fpo,ap:''},
+    {n:r.p==='Brazil'?'Portal Proveedores':'Procure to Pay',d:r.cont||'',ap:''}
+  ];
+  document.getElementById(target).innerHTML=`<div style="background:var(--surface);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow);margin-top:16px;overflow:hidden">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+      <div>
+        <div class="det-title">${r.a}</div>
+        <div class="det-sub">${FL[r.p]||''} ${r.p} · ${r.cob} · ${pill(r.s)}</div>
+      </div>
+      <button class="det-close" onclick="document.getElementById('${target}').innerHTML='';sel=null">×</button>
+    </div>
+    <div style="padding:16px 18px">
+      ${r.obs&&r.obs.toLowerCase().includes('fondos')?`<div class="oracle-warn">⚠️ Sin fondos Oracle — contactar FP&A para transferencia intercompany. Centros: 511300002 / 611800002.</div>`:''}
+      <div class="money2">
+        <div class="mbox"><div class="mbox-n">${fmt(r.usd)}</div><div class="mbox-l">Total USD</div></div>
+        <div class="mbox"><div class="mbox-n" style="font-size:13px;margin-top:4px">${r.caf&&r.caf.length<22?r.caf:'—'}</div><div class="mbox-l">CAF N°</div></div>
+      </div>
+      <div class="d-sec">Entidad / proveedor</div>
+      <div class="d-f"><div class="d-l">Razón social</div><div class="d-v" style="font-size:11px">${r.ent}</div></div>
+      <div class="d-f"><div class="d-l">Aseguradora</div><div class="d-v">${r.prov}</div></div>
+      <div class="d-sec">Proceso de pago — ${r.p==='Brazil'?'Brasil: Portal Proveedores al final':'Procure to Pay al final'}</div>
+      <div class="steps">${steps.map((s,i)=>{
+        const done=i<si,act=i===si;
+        const cls=done?'done':act?'act':'todo';
+        const dt=s.d&&s.d!==''?s.d:'pendiente';
+        const ap=s.ap&&s.ap!==''?' → aprobado '+s.ap:'';
+        return`<div class="step"><div class="sdot ${cls}">${done?'✓':i+1}</div><div><div class="sn">${s.n}</div><div class="sd">${dt}${ap}</div></div></div>`;
+      }).join('')}</div>
+      ${r.pr?`<div class="d-f"><div class="d-l">PR(s)</div><div class="d-v mono">${tr(r.pr,50)}</div></div>`:''}
+      ${r.po?`<div class="d-f"><div class="d-l">PO(s)</div><div class="d-v mono" style="color:var(--green)">${tr(r.po,50)}</div></div>`:''}
+      ${r.obs?`<div class="d-f" style="margin-top:6px"><div class="d-l">Obs.</div><div class="d-v" style="font-size:11px;color:var(--ink3)">${r.obs}</div></div>`:''}
+      <button class="det-btn" onclick="openChat(${idx})">💬 Preguntar al asistente sobre este activo →</button>
+    </div>
+  </div>`;
+}
+
+function openChat(idx){
+  const r=CAF[idx];
+  document.getElementById('chat-in').value=`¿Qué sigue para "${r.a}"? Estado: ${r.s}. País: ${r.p}.`;
+  document.getElementById('chat-in').focus();
+}
+
+// CHARTS
+function buildCharts(){
+  // Country bar
+  new Chart(document.getElementById('chart-country'),{
+    type:'bar',
+    data:{
+      labels:['Brazil','Chile','Mexico','Colombia','Uruguay'],
+      datasets:[{
+        label:'USD',
+        data:[4740304,2640531,763150,336457,167268],
+        backgroundColor:['#22C55E','#3B82F6','#F59E0B','#EF4444','#8B5CF6'],
+        borderRadius:5,borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+Math.round(c.raw).toLocaleString('en-US')}}},
+      scales:{
+        y:{ticks:{callback:v=>'$'+(v/1000000).toFixed(1)+'M',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},
+        x:{ticks:{font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+
+  // Status donut
+  new Chart(document.getElementById('chart-status'),{
+    type:'doughnut',
+    data:{
+      labels:['CAF Creado','Pendiente','CAF Aprobado','PR Creada','PO Enviada'],
+      datasets:[{data:[35,11,6,4,3],backgroundColor:['#8B5CF6','#9CA3AF','#3B82F6','#F59E0B','#22C55E'],borderWidth:2,borderColor:'#fff',hoverOffset:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw}`}}}}
+  });
+
+  // Coverage donut
+  new Chart(document.getElementById('chart-cov'),{
+    type:'doughnut',
+    data:{
+      labels:['PDBI / OAR','TPL / RC','PVT'],
+      datasets:[{data:[8286651,263514,97545],backgroundColor:['#1D4ED8','#0F766E','#7C3AED'],borderWidth:2,borderColor:'#fff',hoverOffset:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+Math.round(c.raw).toLocaleString('en-US')}}}}
+  });
+
+  // Timeline
+  const events=[
+    {d:'25.05.2026',t:'CAF Creado',n:'Brasil batch BPBR2-01673',color:'#8B5CF6'},
+    {d:'28.05.2026',t:'CAF Creado',n:'Brasil TPL batch BPBR2-01700',color:'#8B5CF6'},
+    {d:'29.05.2026',t:'CAF Aprobado',n:'Boa Sorte & Draco aprobados',color:'#3B82F6'},
+    {d:'03.06.2026',t:'CAF Aprobado',n:'TPL Brasil batch aprobado',color:'#3B82F6'},
+    {d:'08.06.2026',t:'PR Creada',n:'Boa Sorte PR creada',color:'#F59E0B'},
+    {d:'08.06.2026',t:'CAF Aprobado',n:'Draco PR aprobada',color:'#3B82F6'},
+    {d:'12.06.2026',t:'PR Aprobada',n:'Boa Sorte PR aprobada',color:'#F59E0B'},
+    {d:'16.06.2026',t:'PR Aprobada',n:'Vista Alegre PR aprobada',color:'#F59E0B'},
+    {d:'17.06.2026',t:'PO Enviada',n:'Boa Sorte · Draco · Vista Alegre',color:'#22C55E'},
+    {d:'18.06.2026',t:'PR Creada',n:'Del Litoral UY (sin CAF <$22k)',color:'#06B6D4'},
+    {d:'19.06.2026',t:'PR Creada',n:'Boa Sorte TPL PR creada',color:'#F59E0B'},
+  ];
+  document.getElementById('timeline-box').innerHTML=events.map(e=>`
+    <div class="tl-item">
+      <div class="tl-dot" style="background:${e.color}"></div>
+      <div class="tl-date">${e.d}</div>
+      <div class="tl-title">${e.t}</div>
+      <div class="tl-sub">${e.n}</div>
+    </div>`).join('');
+}
+
+// AI CHAT
+const SYS=`Eres un asistente experto en seguimiento de pagos de primas de seguros de Atlas Renewable Energy (LATAM: Brasil, Chile, México, Uruguay, Colombia).
+
+DATOS ACTUALES:
+- 59 registros CAF: Brasil(30), Chile(14), México(6), Uruguay(6), Colombia(3). Total: $8.6M USD.
+- Estados: CAF Creado(35), CAF Aprobado(6), PR Creada(4), PO Enviada(3), Pendiente(11).
+- 12 pagos D&O: 7 pagados ($147k), 5 pendientes ($34.6k).
+- 31 activos FUP Willis bajo seguimiento.
+
+REGLAS DEL PROCESO:
+1. TODOS los países necesitan CAF, EXCEPTO Chile, Uruguay y Colombia si el contrato es menor de USD 22,000 → van directo a PR.
+2. Flujo estándar: CAF → aprobación CAF (múltiples aprobadores según razón social) → PR → aprobación PR → PO → envío PO.
+3. Brasil: después de PO hay que subir PO + invoices al portal de proveedores. Resto de países: Procure to Pay.
+4. Oracle: centros de costo 511300002 y 611800002. Sin fondos → contactar FP&A para transferencia intercompany.
+5. Uruguay Naranjal (Colidim S.A): bloqueado sin fondos. Esperando respuesta de Malcolm (FP&A).
+6. Fronting fee Uruguay y Colombia: 7% sobre prima neta.
+7. POs enviadas en junio 2026: Boa Sorte ($443k), Draco ($464k), Vista Alegre ($663k).
+8. D&O pendientes: Chile Local ($203), Colombia 2023 ($2,979), Chile AIG 2024 ($3,570), Mexico AIG ($4,099), Brasil D&O (R$23,799).
+
+ACTIVOS POR ESTADO:
+- PO Enviada: Boa Sorte PDBI ($443k), Draco PDBI ($464k), Vista Alegre PDBI ($663k).
+- PR Creada: Boa Sorte TPL ($19k), Del Litoral PVT ($4k), Del Litoral TPL ($6k), El Naranjal TPL ($12k).
+- CAF Aprobado: Atlas Brasil Comercializadora, Casablanca TPL, Draco TPL, Jacaranda TPL, Luiz Carlos TPL, Vista Alegre TPL.
+- Pendiente notable: La Pimienta PDBI México ($546k), ShangriLa PDBI Colombia ($281k), BPBR de Brasil grande.
+
+Responde siempre en español. Sé conciso y útil. Usa listas cuando ayude a la claridad.`;
+
+const hist=[];
+async function sm(){
+  const inp=document.getElementById('chat-in');
+  const btn=document.getElementById('chat-btn');
+  const msg=inp.value.trim();if(!msg)return;
+  addMsg('user',msg,false);hist.push({role:'user',content:msg});
+  inp.value='';inp.style.height='auto';btn.disabled=true;
+  const ld=addMsg('ai','<div class="loading-dots"><span></span><span></span><span></span></div>',true);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:900,system:SYS,messages:hist})
+    });
+    const d=await res.json();
+    const reply=d.content?.[0]?.text||'Sin respuesta.';
+    ld.querySelector('.msg-bubble').innerHTML=reply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    hist.push({role:'assistant',content:reply});
+  }catch(e){ld.querySelector('.msg-bubble').textContent='Error de conexión con la API.';}
+  btn.disabled=false;
+}
+
+function addMsg(role,html,raw){
+  const w=document.getElementById('chat-msgs');
+  const t=new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+  const el=document.createElement('div');
+  el.className='msg '+role;
+  const content=raw?html:(html.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+  el.innerHTML=`<div class="msg-bubble">${content}</div><div class="msg-time">${t}</div>`;
+  w.appendChild(el);w.scrollTop=w.scrollHeight;return el;
+}
+function sh(el){document.getElementById('chat-in').value=el.textContent.trim();sm();}
+
+// EVENTS
+document.addEventListener('DOMContentLoaded',()=>{
+  ['fp','fc'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('change',rk);});
+  const fs=document.getElementById('fs');if(fs)fs.addEventListener('input',rk);
+  const fts=document.getElementById('fts');if(fts)fts.addEventListener('input',rt);
+  ['ftp','ftst'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('change',rt);});
+  buildCharts();
+  rk();
+});
+</script>
+</body>
+</html>
