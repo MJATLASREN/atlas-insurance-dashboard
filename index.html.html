@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas RE — Insurance Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #F2F4F7;
+  --surface:  #FFFFFF;
+  --surface2: #F8F9FB;
+  --border:   #E2E6ED;
+  --border2:  #D0D6E0;
+  --blue:     #1B6CA8;
+  --blue-lt:  #EAF2FA;
+  --blue-mid: #5B9FD4;
+  --green:    #1DAF6F;
+  --green-lt: #E6F8F0;
+  --amber:    #E8970A;
+  --amber-lt: #FEF5E4;
+  --red:      #D93025;
+  --red-lt:   #FDECEB;
+  --violet:   #6D3FD8;
+  --violet-lt:#F2EDFD;
+  --sky:      #0891B2;
+  --sky-lt:   #E0F5FA;
+  --ink:      #1A1D2E;
+  --ink2:     #4A5068;
+  --ink3:     #8A90A8;
+  --ink4:     #B8BDD0;
+  --font: 'Inter', -apple-system, sans-serif;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: var(--shadow);
+}
+.logo {
+  display: flex; align-items: center; gap: 12px;
+}
+.logo-mark {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: linear-gradient(140deg, #1B6CA8 0%, #1DAF6F 100%);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 13px; letter-spacing: -.5px;
+  box-shadow: 0 2px 8px rgba(27,108,168,.3);
+}
+.logo-name { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -.3px; }
+.logo-sub  { font-size: 11px; color: var(--ink3); margin-top: 1px; }
+
+.header-kpis { display: flex; gap: 0; }
+.hkpi {
+  padding: 0 20px;
+  border-left: 1px solid var(--border);
+  text-align: right;
+}
+.hkpi:first-child { border-left: none; }
+.hkpi-num { font-size: 17px; font-weight: 700; color: var(--blue); letter-spacing: -.5px; }
+.hkpi-num.green { color: var(--green); }
+.hkpi-num.red   { color: var(--red); }
+.hkpi-label { font-size: 10px; color: var(--ink3); text-transform: uppercase; letter-spacing: .4px; margin-top: 1px; }
+
+/* ── NAV TABS ── */
+.nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  display: flex;
+  gap: 2px;
+}
+.nav-tab {
+  padding: 11px 16px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 7px;
+}
+.nav-tab:hover { color: var(--ink2); }
+.nav-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.nav-badge {
+  background: var(--blue-lt);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 10px;
+  min-width: 20px;
+  text-align: center;
+}
+.nav-tab:not(.active) .nav-badge { background: var(--bg); color: var(--ink3); }
+
+/* ── LAYOUT ── */
+.layout {
+  display: flex;
+  height: calc(100vh - 105px);
+  overflow: hidden;
+}
+.main-pane { flex: 1; overflow-y: auto; padding: 24px 28px; }
+.side-pane {
+  width: 340px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  display: flex; gap: 10px; align-items: center;
+  margin-bottom: 18px; flex-wrap: wrap;
+}
+.filter-label { font-size: 11px; color: var(--ink3); font-weight: 500; }
+select, .search-input {
+  height: 34px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--ink);
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-family: var(--font);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  box-shadow: var(--shadow);
+}
+select:focus, .search-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(27,108,168,.1);
+}
+.search-input { width: 220px; padding-left: 32px; position: relative; }
+.search-wrap { position: relative; }
+.search-wrap::before {
+  content: '⌕'; position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%); color: var(--ink4); font-size: 14px;
+  pointer-events: none; z-index: 1;
+}
+.btn-ghost {
+  height: 34px; padding: 0 14px;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); font-size: 12px; font-weight: 500;
+  color: var(--ink2); cursor: pointer; box-shadow: var(--shadow);
+  transition: background .15s;
+}
+.btn-ghost:hover { background: var(--bg); }
+
+/* ── KANBAN ── */
+.kanban-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(155px, 1fr));
+  gap: 14px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+}
+.k-col {
+  background: var(--surface2);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  min-height: 180px;
+}
+.k-header {
+  padding: 11px 14px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+}
+.k-count {
+  font-size: 11px; font-weight: 700;
+  padding: 1px 7px; border-radius: 10px;
+  min-width: 22px; text-align: center;
+}
+.k-body { padding: 10px 8px; display: flex; flex-direction: column; gap: 7px; }
+.k-card {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px 10px 14px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  transition: box-shadow .15s, transform .1s, border-color .15s;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.k-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.k-card.selected { box-shadow: var(--shadow-md); }
+.k-site { font-weight: 600; font-size: 11.5px; color: var(--ink); line-height: 1.3; margin-bottom: 3px; }
+.k-cov  { font-size: 10px; color: var(--ink3); }
+.k-amt  { font-size: 10.5px; font-weight: 600; margin-top: 5px; }
+.k-flag { margin-right: 2px; }
+.k-empty { color: var(--ink4); font-size: 11px; text-align: center; padding: 16px 8px; }
+
+/* Kanban column themes */
+.col-pendiente .k-header { color: var(--ink3); }
+.col-pendiente .k-header .k-count { background: var(--bg); color: var(--ink3); }
+.col-pendiente .k-card { border-left-color: var(--ink4); }
+
+.col-caf-creado .k-header { color: var(--violet); }
+.col-caf-creado .k-header .k-count { background: var(--violet-lt); color: var(--violet); }
+.col-caf-creado .k-card { border-left-color: var(--violet); }
+.col-caf-creado .k-amt { color: var(--violet); }
+
+.col-caf-aprobado .k-header { color: var(--blue); }
+.col-caf-aprobado .k-header .k-count { background: var(--blue-lt); color: var(--blue); }
+.col-caf-aprobado .k-card { border-left-color: var(--blue); }
+.col-caf-aprobado .k-amt { color: var(--blue); }
+
+.col-pr-creada .k-header { color: var(--amber); }
+.col-pr-creada .k-header .k-count { background: var(--amber-lt); color: var(--amber); }
+.col-pr-creada .k-card { border-left-color: var(--amber); }
+.col-pr-creada .k-amt { color: var(--amber); }
+
+.col-po-enviada .k-header { color: var(--green); }
+.col-po-enviada .k-header .k-count { background: var(--green-lt); color: var(--green); }
+.col-po-enviada .k-card { border-left-color: var(--green); }
+.col-po-enviada .k-amt { color: var(--green); }
+
+.col-contabilizada .k-header { color: var(--sky); }
+.col-contabilizada .k-header .k-count { background: var(--sky-lt); color: var(--sky); }
+.col-contabilizada .k-card { border-left-color: var(--sky); }
+.col-contabilizada .k-amt { color: var(--sky); }
+
+/* ── TAGS & PILLS ── */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 10.5px; font-weight: 500; white-space: nowrap;
+}
+.pill-pendiente    { background: #F1F2F6; color: #8A90A8; }
+.pill-caf-creado   { background: var(--violet-lt); color: var(--violet); }
+.pill-caf-aprobado { background: var(--blue-lt); color: var(--blue); }
+.pill-pr-creada    { background: var(--amber-lt); color: var(--amber); }
+.pill-pr-aprobada  { background: #FFF3E6; color: #D66B00; }
+.pill-po-enviada   { background: var(--green-lt); color: var(--green); }
+.pill-contabilizada{ background: var(--sky-lt); color: var(--sky); }
+.pill-sin-caf      { background: var(--sky-lt); color: var(--sky); }
+.pill-paid         { background: var(--green-lt); color: var(--green); }
+.pill-due          { background: var(--red-lt); color: var(--red); }
+
+.ctag {
+  display: inline-flex; padding: 1px 7px;
+  border-radius: 4px; font-size: 10px; font-weight: 600;
+}
+.ctag-Brazil   { background: #E6F8F0; color: #0F6B42; }
+.ctag-Chile    { background: #EAF2FA; color: #1B5E8C; }
+.ctag-Mexico   { background: #FEF5E4; color: #8C5200; }
+.ctag-Uruguay  { background: #F0EFFE; color: #4A26B0; }
+.ctag-Colombia { background: #FFF3E6; color: #8C4200; }
+
+/* ── DATA TABLE ── */
+.table-wrap { overflow-x: auto; }
+.data-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 12px;
+}
+.data-table thead th {
+  background: var(--surface);
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+  position: sticky; top: 0; z-index: 5;
+}
+.data-table tbody td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  vertical-align: middle;
+  white-space: nowrap;
+  max-width: 200px;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.data-table tbody tr { transition: background .1s; }
+.data-table tbody tr:hover td { background: #F5F7FF; }
+.data-table tbody tr.selected td { background: var(--blue-lt); }
+
+/* ── KPI CARDS (Overview) ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+.kpi-card.blue::before { background: var(--blue); }
+.kpi-card.green::before { background: var(--green); }
+.kpi-card.red::before   { background: var(--red); }
+.kpi-card.amber::before { background: var(--amber); }
+.kpi-num   { font-size: 26px; font-weight: 700; letter-spacing: -1px; color: var(--ink); }
+.kpi-label { font-size: 11px; color: var(--ink3); margin-top: 4px; font-weight: 500; }
+.kpi-sub   { font-size: 10.5px; color: var(--ink4); margin-top: 2px; }
+
+/* ── BAR CHARTS (Overview) ── */
+.bar-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.bar-title { font-size: 11px; font-weight: 600; color: var(--ink2); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 14px; }
+.bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.bar-label { width: 90px; font-size: 11px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { flex: 1; background: var(--bg); border-radius: 4px; height: 9px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 4px; transition: width .4s ease; }
+.bar-val   { width: 60px; font-size: 10.5px; color: var(--ink3); text-align: right; font-weight: 500; }
+
+/* ── ALERT CARDS ── */
+.alert-card {
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  border: 1px solid;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.alert-card.amber { background: var(--amber-lt); border-color: #F4C066; color: #7A4F00; }
+.alert-card.red   { background: var(--red-lt); border-color: #F5A9A6; color: #7A1A16; }
+.alert-card.violet{ background: var(--violet-lt); border-color: #B09FEC; color: #3D1FA0; }
+.alert-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── SIDEBAR DETAIL ── */
+.side-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px; font-weight: 600; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.ai-pulse {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(29,175,111,.4);
+  animation: pulse-ring 2s ease-out infinite;
+}
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(29,175,111,.4); }
+  70%  { box-shadow: 0 0 0 6px rgba(29,175,111,0); }
+  100% { box-shadow: 0 0 0 0 rgba(29,175,111,0); }
+}
+
+.detail-pane { flex: 1; overflow-y: auto; padding: 16px 18px; }
+.detail-empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%;
+  color: var(--ink4); font-size: 12px; text-align: center; gap: 10px;
+}
+.detail-empty-icon { font-size: 32px; opacity: .4; }
+
+.d-section-title {
+  font-size: 10px; font-weight: 600; color: var(--ink3);
+  text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; margin-top: 14px;
+}
+.d-section-title:first-child { margin-top: 0; }
+.d-field { margin-bottom: 8px; }
+.d-label { font-size: 10px; color: var(--ink4); margin-bottom: 2px; }
+.d-val { font-size: 12px; color: var(--ink); font-weight: 500; }
+
+.d-money-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.d-money-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.d-money-num { font-size: 16px; font-weight: 700; color: var(--blue); letter-spacing: -.5px; }
+.d-money-label { font-size: 9.5px; color: var(--ink3); text-transform: uppercase; letter-spacing: .3px; margin-top: 2px; }
+
+.process-track { margin: 4px 0 12px; }
+.p-step {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.p-step:last-child { border-bottom: none; }
+.p-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  border: 2px solid;
+}
+.p-dot.done   { background: var(--green); border-color: var(--green); color: #fff; }
+.p-dot.active { background: var(--amber-lt); border-color: var(--amber); color: var(--amber); }
+.p-dot.todo   { background: var(--bg); border-color: var(--border2); color: var(--ink4); }
+.p-name   { font-size: 11.5px; font-weight: 600; color: var(--ink); }
+.p-detail { font-size: 10.5px; color: var(--ink3); margin-top: 2px; }
+
+.detail-btn {
+  width: 100%; margin-top: 6px; padding: 8px;
+  background: var(--blue-lt); border: 1px solid #C2D9EF;
+  border-radius: var(--radius-sm); color: var(--blue);
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: background .15s;
+}
+.detail-btn:hover { background: #D8ECFB; }
+.close-btn {
+  margin-left: auto; background: none; border: none;
+  cursor: pointer; color: var(--ink3); font-size: 16px; padding: 2px;
+  line-height: 1;
+}
+.close-btn:hover { color: var(--ink); }
+
+/* ── AI CHAT ── */
+.chat-msgs {
+  flex: 1; overflow-y: auto; padding: 14px 18px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--surface2);
+}
+.msg { max-width: 100%; }
+.msg-bubble {
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-size: 12px; line-height: 1.55;
+  white-space: pre-wrap; word-break: break-word;
+}
+.msg.ai .msg-bubble {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px 12px 12px 12px;
+  color: var(--ink);
+}
+.msg.user .msg-bubble {
+  background: var(--blue);
+  color: #fff;
+  border-radius: 12px 12px 4px 12px;
+  margin-left: 20px;
+}
+.msg-time { font-size: 9.5px; color: var(--ink4); margin-top: 4px; padding: 0 2px; }
+.msg.user .msg-time { text-align: right; }
+
+.chat-bottom {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.chip {
+  background: var(--surface2); border: 1px solid var(--border2);
+  color: var(--ink2); padding: 3px 10px; border-radius: 14px;
+  font-size: 10.5px; cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.chip:hover { background: var(--blue-lt); color: var(--blue); border-color: #C2D9EF; }
+.chat-row { display: flex; gap: 8px; }
+.chat-textarea {
+  flex: 1; background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--ink); padding: 8px 12px;
+  border-radius: 8px; font-size: 12px; font-family: var(--font);
+  resize: none; outline: none; min-height: 38px; max-height: 100px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.chat-textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(27,108,168,.08); }
+.send-btn {
+  width: 38px; height: 38px; border-radius: 8px;
+  background: var(--blue); border: none;
+  color: #fff; font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .12s, transform .1s;
+  flex-shrink: 0;
+}
+.send-btn:hover { background: #155A90; }
+.send-btn:active { transform: scale(.95); }
+.send-btn:disabled { background: var(--border2); cursor: not-allowed; transform: none; }
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink4); }
+
+/* ── ORACLE ALERT ── */
+.oracle-alert {
+  background: var(--amber-lt);
+  border: 1px solid #F4C066;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px; font-size: 11px; color: #7A4F00;
+  margin-bottom: 10px;
+}
+
+.mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 10.5px; }
+
+.bool-yes  { color: var(--green); font-weight: 600; }
+.bool-no   { color: var(--red); }
+.bool-pend { color: var(--amber); }
+.bool-na   { color: var(--ink4); }
+
+.section-heading {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 14px;
+}
+.section-heading h2 { font-size: 14px; font-weight: 600; color: var(--ink); }
+.section-heading p  { font-size: 11.5px; color: var(--ink3); margin-top: 2px; }
+
+.loading-dots { display: inline-flex; gap: 4px; }
+.loading-dots span {
+  width: 6px; height: 6px; background: var(--blue-mid);
+  border-radius: 50%; animation: bounce .8s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: .15s; }
+.loading-dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes bounce { 0%,80%,100%{transform:scale(0)} 40%{transform:scale(1)} }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">AR</div>
+    <div>
+      <div class="logo-name">Atlas Renewable Energy</div>
+      <div class="logo-sub">Insurance Payment Tracker · 2026/2027</div>
+    </div>
+  </div>
+  <div class="header-kpis">
+    <div class="hkpi">
+      <div class="hkpi-num" id="hdr-usd">$8.6M</div>
+      <div class="hkpi-label">Total Primas USD</div>
+    </div>
+    <div class="hkpi">
+      <div class="hkpi-num" id="hdr-caf">59</div>
+      <div class="hkpi-label">Registros CAF</div>
+    </div>
+    <div class="hkpi">
+      <div class="hkpi-num green" id="hdr-po">3</div>
+      <div class="hkpi-label">POs enviadas</div>
+    </div>
+    <div class="hkpi">
+      <div class="hkpi-num red" id="hdr-due">5</div>
+      <div class="hkpi-label">D&O pendientes</div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav" id="main-nav">
+  <div class="nav-tab active" data-panel="kanban">
+    Kanban <span class="nav-badge" id="badge-kanban">59</span>
+  </div>
+  <div class="nav-tab" data-panel="tabla">Tabla detalle</div>
+  <div class="nav-tab" data-panel="do">
+    D&O Payments <span class="nav-badge" id="badge-do">12</span>
+  </div>
+  <div class="nav-tab" data-panel="fup">
+    FUP Willis <span class="nav-badge" id="badge-fup">35</span>
+  </div>
+  <div class="nav-tab" data-panel="overview">Overview</div>
+</nav>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+  <div class="main-pane" id="main-pane">
+
+    <!-- KANBAN PANEL -->
+    <div class="panel active" id="panel-kanban">
+      <div class="filter-bar">
+        <span class="filter-label">País</span>
+        <select id="f-pais">
+          <option value="">Todos los países</option>
+          <option>Brazil</option><option>Chile</option>
+          <option>Mexico</option><option>Uruguay</option><option>Colombia</option>
+        </select>
+        <span class="filter-label">Cobertura</span>
+        <select id="f-cob">
+          <option value="">Todas</option>
+          <option>PDBI / OAR</option><option>TPL / RC</option><option>PVT</option>
+        </select>
+        <div class="search-wrap">
+          <input class="search-input" id="f-search" placeholder="Buscar activo o entidad...">
+        </div>
+        <button class="btn-ghost" onclick="clearFilters()">Limpiar</button>
+      </div>
+      <div class="kanban-grid" id="kanban-board"></div>
+    </div>
+
+    <!-- TABLA PANEL -->
+    <div class="panel" id="panel-tabla">
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <input class="search-input" id="ft-search" placeholder="Buscar en todos los campos...">
+        </div>
+        <select id="ft-pais">
+          <option value="">Todos los países</option>
+          <option>Brazil</option><option>Chile</option>
+          <option>Mexico</option><option>Uruguay</option><option>Colombia</option>
+        </select>
+        <select id="ft-status">
+          <option value="">Todos los estados</option>
+          <option>CAF Creado</option><option>CAF Aprobado</option>
+          <option>PR Creada</option><option>PO Enviada</option>
+          <option>Contabilizada</option><option>Pendiente</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>País</th><th>Activo</th><th>Entidad</th>
+            <th>Cobertura</th><th>Proveedor</th><th>CAF N°</th>
+            <th>PR</th><th>PO</th><th>Total USD</th><th>Estado</th>
+          </tr></thead>
+          <tbody id="tbody-main"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- D&O PANEL -->
+    <div class="panel" id="panel-do">
+      <div class="section-heading">
+        <div>
+          <h2>D&O Payment Tracking</h2>
+          <p>GIP Helios + Atlas local policies · Chubb / AIG</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Documento</th><th>Billed Party</th>
+            <th>Referencia</th><th>Cobertura</th><th>Período</th>
+            <th>Monto</th><th>Estado</th><th>Atlas Comment</th>
+          </tr></thead>
+          <tbody id="tbody-do"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FUP PANEL -->
+    <div class="panel" id="panel-fup">
+      <div class="section-heading">
+        <div>
+          <h2>FUP Willis — Seguimiento emisión & documentación</h2>
+          <p>Operational Assets 2025 · Pólizas, BLOU, Lender Endorsements</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Activo</th><th>País</th><th>Riesgo</th><th>Asegurador</th>
+            <th>Póliza</th><th>IBLOU</th><th>RBLOU</th>
+            <th>Lender Ins.</th><th>PO / PR</th><th>Invoice</th><th>Comentario</th>
+          </tr></thead>
+          <tbody id="tbody-fup"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- OVERVIEW PANEL -->
+    <div class="panel" id="panel-overview">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">
+        <div class="bar-section">
+          <div class="bar-title">Primas por país (USD)</div>
+          <div id="bars-country"></div>
+        </div>
+        <div class="bar-section">
+          <div class="bar-title">Estado del proceso CAF</div>
+          <div id="bars-status"></div>
+        </div>
+      </div>
+      <div class="bar-section">
+        <div class="bar-title">Alertas activas</div>
+        <div id="alerts-container"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="side-pane" id="side-pane">
+    <div class="side-header">
+      <div class="ai-pulse"></div>
+      Asistente IA
+    </div>
+    <!-- Detail view (injected by JS) -->
+    <div id="detail-container"></div>
+    <!-- Chat -->
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="msg ai">
+        <div class="msg-bubble">Hola 👋 Tengo cargados <strong>59 registros CAF</strong>, <strong>12 pagos D&O</strong> y <strong>44 FUP Willis</strong>, con un total de <strong>$8.6M USD</strong> en primas.
+
+Puedo ayudarte a entender el estado de cualquier activo, verificar reglas por país, identificar bloqueos de fondos en Oracle o explicar qué sigue en el proceso.
+
+¿En qué empezamos?</div>
+        <div class="msg-time">ahora</div>
+      </div>
+    </div>
+    <div class="chat-bottom">
+      <div class="chip-row">
+        <div class="chip" onclick="sendHint(this)">¿Qué tiene PO pendiente?</div>
+        <div class="chip" onclick="sendHint(this)">Estado Brasil</div>
+        <div class="chip" onclick="sendHint(this)">¿Qué necesita FP&A?</div>
+        <div class="chip" onclick="sendHint(this)">D&O vencidos</div>
+        <div class="chip" onclick="sendHint(this)">Proceso Brasil vs resto</div>
+      </div>
+      <div class="chat-row">
+        <textarea class="chat-textarea" id="chat-input"
+          placeholder="Escribe tu pregunta..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Enviar">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 13V3M8 3L3 8M8 3L13 8" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const RAW_DATA = {"caf": [{"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "AcauaOnshore Wind Farm / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "AcauaOnshore Wind Farm", "moneda": "BRL", "prima_neta": 1319372.058655, "total_usd": 280253.4815493482, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Aim\u00f3r\u00e9s HPP / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Aim\u00f3r\u00e9s HPP", "moneda": "BRL", "prima_neta": 746687.431506, "total_usd": 158606.99674525138, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01700", "fecha_caf": "28.05.2026", "aprobacion_caf": "03.06.2026", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Atlas Brasil Comercializadora de Energia S.A.", "proveedor": "Fator Seguradora S.A.", "cobertura": "TPL / RC", "activo": "Atlas Brasil Comercializadora de Energia S.A.", "moneda": "BRL", "prima_neta": 5113.345588, "total_usd": 1002.3219813780261, "observaciones": "TPL Brasil en BRL seg\u00fan template; net premium local ya incluye IOF 3.5%; total = net + fronting fee.", "estado": "", "tax_id": "", "status": "CAF Aprobado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "29.05.2026", "pr_num": "PRBS8-00096\nPRBS7-00094\nPRBS6-00088\nPRCB5-00091\nPRCB4-00099\nPRCB3-00097\nPRCB2-00099\nPRCB1-00210", "fecha_pr": "08.06.2026", "aprobacion_pr": "12.06.2026", "po_num": "POBS8-00371; POBS6-00387; POBS5-00446; POBS4-00492; POBS3-00504; POBS2-00512; POBS1-00869", "envio_po": "17.06.2026", "contabilizada": "", "pais": "Brazil", "entidad": "Boa Sorte PV Solar Plant / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Boa Sorte PV Solar Plant", "moneda": "BRL", "prima_neta": 1877105.533527, "total_usd": 442972.41642793297, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "PO Enviada"}, {"caf_num": "BPBR2-01700", "fecha_caf": "28.05.2026", "aprobacion_caf": "03.06.2026", "pr_num": "PRBS10-00106", "fecha_pr": "19.06.2026", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Boa Sorte PV Solar Plant / entidad CAF a validar", "proveedor": "Fator Seguradora S.A.", "cobertura": "TPL / RC", "activo": "Boa Sorte PV Solar Plant", "moneda": "BRL", "prima_neta": 95108.227941, "total_usd": 18643.188854376163, "observaciones": "TPL Brasil en BRL seg\u00fan template; net premium local ya incluye IOF 3.5%; total = net + fronting fee.", "estado": "", "tax_id": "", "status": "PR Creada"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Brejinhos A Onshore Wind Farm / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Brejinhos A Onshore Wind Farm", "moneda": "BRL", "prima_neta": 256373.635255, "total_usd": 54457.50304916201, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Brejinhos B Onshore Wind Farm / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Brejinhos B Onshore Wind Farm", "moneda": "BRL", "prima_neta": 280787.209029, "total_usd": 59643.17519478586, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Caetite - shared Onshore Wind Farm / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Caetite - shared Onshore Wind Farm", "moneda": "BRL", "prima_neta": 85203.471688, "total_usd": 18098.335105027934, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Caet\u00edté D Onshore Wind Farm / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Caet\u00edté D Onshore Wind Farm", "moneda": "BRL", "prima_neta": 335174.517248, "total_usd": 71195.9634368715, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Caet\u00edté E Onshore Wind Farm / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Caet\u00edté E Onshore Wind Farm", "moneda": "BRL", "prima_neta": 252265.169158, "total_usd": 53584.69361378026, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Caet\u00edté F Onshore Wind Farm / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Caet\u00edté F Onshore Wind Farm", "moneda": "BRL", "prima_neta": 166041.500656, "total_usd": 35269.69486331471, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Campim Branco I HPP / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Campim Branco I HPP", "moneda": "BRL", "prima_neta": 498812.837256, "total_usd": 105955.01540968343, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Campim Branco II HPP / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Campim Branco II HPP", "moneda": "BRL", "prima_neta": 594647.833439, "total_usd": 126311.73987970204, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Candonga HPP / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Candonga HPP", "moneda": "BRL", "prima_neta": 315531.395089, "total_usd": 67023.29661452514, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Casablanca PV Solar Plant / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Casablanca PV Solar Plant", "moneda": "BRL", "prima_neta": 1476557.519105, "total_usd": 313642.0367832402, "observaciones": "PDBI Brasil en BRL seg\u00fan template; Total Premium BRL ya incluye Local Costs and Taxes. No se adiciona el 5% anterior en esta versi\u00f3n.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01700", "fecha_caf": "28.05.2026", "aprobacion_caf": "03.06.2026", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Casablanca PV Solar Plant / entidad CAF a validar", "proveedor": "Fator Seguradora S.A.", "cobertura": "TPL / RC", "activo": "Casablanca PV Solar Plant", "moneda": "BRL", "prima_neta": 74041.244118, "total_usd": 14513.62229106145, "observaciones": "TPL Brasil en BRL seg\u00fan template; net premium local ya incluye IOF 3.5%; total = net + fronting fee.", "estado": "", "tax_id": "", "status": "CAF Aprobado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "29.05.2026", "pr_num": "PRDRA11-00136\nPRDRA10-00127\nPRDRA9-00131\nPRDRA8-00129\nPRDRA7-00135\nPRDRA6-00131\nPRDRA5-00144\nPRDRA4-00135\nPRDRA3-00144\nPRDRA2-00176\nPRDRA1-00347", "fecha_pr": "03.05.2026-04.05.2026", "aprobacion_pr": "Dra9 08.06.2026", "po_num": "PODRA7-00226; PODRA6-00220; PODRA5-00234; PODRA4-00227; PODRA3-00226", "envio_po": "17.06.2026", "contabilizada": "", "pais": "Brazil", "entidad": "Draco PV Solar Plant / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Draco PV Solar Plant", "moneda": "BRL", "prima_neta": 1975642.652428, "total_usd": 463900.9903884544, "observaciones": "PDBI Brasil en BRL seg\u00fan template.", "estado": "", "tax_id": "", "status": "PO Enviada"}, {"caf_num": "BPBR2-01700", "fecha_caf": "28.05.2026", "aprobacion_caf": "03.06.2026", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Draco PV Solar Plant / entidad CAF a validar", "proveedor": "Fator Seguradora S.A.", "cobertura": "TPL / RC", "activo": "Draco PV Solar Plant", "moneda": "BRL", "prima_neta": 82171.463603, "total_usd": 16107.314241527001, "observaciones": "TPL Brasil.", "estado": "", "tax_id": "", "status": "CAF Aprobado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Funil HPP / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Funil HPP", "moneda": "BRL", "prima_neta": 404071.248777, "total_usd": 85830.4596972067, "observaciones": "PDBI Brasil en BRL.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Gravier Onshore Wind Farm / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Gravier Onshore Wind Farm", "moneda": "BRL", "prima_neta": 726621.248291, "total_usd": 154344.69261824954, "observaciones": "PDBI Brasil en BRL.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Igarapava HPP / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Igarapava HPP", "moneda": "BRL", "prima_neta": 456570.056427, "total_usd": 96981.99667411545, "observaciones": "PDBI Brasil en BRL.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Jacaranda PV Solar Plant / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Jacaranda PV Solar Plant", "moneda": "BRL", "prima_neta": 745883.478025, "total_usd": 158436.21655381747, "observaciones": "PDBI Brasil en BRL.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01700", "fecha_caf": "28.05.2026", "aprobacion_caf": "03.06.2026", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Jacaranda PV Solar Plant / entidad CAF a validar", "proveedor": "Fator Seguradora S.A.", "cobertura": "TPL / RC", "activo": "Jacaranda PV Solar Plant", "moneda": "BRL", "prima_neta": 37122.888971, "total_usd": 7276.85758528864, "observaciones": "TPL Brasil.", "estado": "", "tax_id": "", "status": "CAF Aprobado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Luiz Carlos PV Solar Plant / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Luiz Carlos PV Solar Plant", "moneda": "BRL", "prima_neta": 1574049.827394, "total_usd": 334350.7316972067, "observaciones": "PDBI Brasil en BRL.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01700", "fecha_caf": "28.05.2026", "aprobacion_caf": "03.06.2026", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Luiz Carlos PV Solar Plant / entidad CAF a validar", "proveedor": "Fator Seguradora S.A.", "cobertura": "TPL / RC", "activo": "Luiz Carlos PV Solar Plant", "moneda": "BRL", "prima_neta": 69643.766912, "total_usd": 13651.62538696462, "observaciones": "TPL Brasil.", "estado": "", "tax_id": "", "status": "CAF Aprobado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Porto Estrela HPP / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Porto Estrela HPP", "moneda": "BRL", "prima_neta": 236856.469517, "total_usd": 50311.601241713215, "observaciones": "PDBI Brasil.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Santo Inacio Onshore Wind Farm / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Santo Inacio Onshore Wind Farm", "moneda": "BRL", "prima_neta": 983008.606037, "total_usd": 208805.16911359405, "observaciones": "PDBI Brasil.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Sol do Cerrado PV Solar Plant / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Sol do Cerrado PV Solar Plant", "moneda": "BRL", "prima_neta": 3000304.958197, "total_usd": 637307.6906234636, "observaciones": "PDBI Brasil.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "BPBR2-01673", "fecha_caf": "25.05.2026", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "POVA10-00285; POVA8-00292; POVA6-00291; POVA5-00296; POVA4-00301; POVA3-00361; POVA2-00338; POVA1-00600", "envio_po": "17.06.2026", "contabilizada": "", "pais": "Brazil", "entidad": "Vista Alegre PV Solar Plant / entidad CAF a validar", "proveedor": "Starr International Brasil Seguradora", "cobertura": "PDBI / OAR", "activo": "Vista Alegre PV Solar Plant", "moneda": "BRL", "prima_neta": 2912050.593524, "total_usd": 662787.570883054, "observaciones": "PDBI Brasil.", "estado": "", "tax_id": "", "status": "PO Enviada"}, {"caf_num": "BPBR2-01700", "fecha_caf": "28.05.2026", "aprobacion_caf": "03.06.2026", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Brazil", "entidad": "Vista Alegre PV Solar Plant / entidad CAF a validar", "proveedor": "Fator Seguradora S.A.", "cobertura": "TPL / RC", "activo": "Vista Alegre PV Solar Plant", "moneda": "BRL", "prima_neta": 148133.621691, "total_usd": 29037.267801862195, "observaciones": "TPL Brasil.", "estado": "", "tax_id": "", "status": "CAF Aprobado"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Bess Del Desierto SpA", "proveedor": "Orion Seguros Generales", "cobertura": "PDBI / OAR", "activo": "BESS del Desierto Plant", "moneda": "USD", "prima_neta": 435420.854391, "total_usd": 435420.854391, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "77.176.766-4", "status": "CAF Creado"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Bess Del Desierto SpA", "proveedor": "Orion Seguros Generales", "cobertura": "TPL / RC", "activo": "BESS del Desierto Plant", "moneda": "USD", "prima_neta": 8455.0, "total_usd": 8900.0, "observaciones": "Valor tomado del template TPL.", "estado": "", "tax_id": "77.176.766-4", "status": "CAF Creado"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Chungungo S.A.", "proveedor": "Orion Seguros Generales", "cobertura": "PDBI / OAR", "activo": "Quilapilun PV Solar Plant", "moneda": "USD", "prima_neta": 167743.858772, "total_usd": 167743.858772, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "76.414.107-5", "status": "CAF Creado"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Chungungo S.A.", "proveedor": "Orion Seguros Generales", "cobertura": "TPL / RC", "activo": "Quilapilun PV Solar Plant", "moneda": "USD", "prima_neta": 14081.4795, "total_usd": 14822.61, "observaciones": "Valor tomado del template TPL.", "estado": "", "tax_id": "76.414.107-5", "status": "CAF Creado"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Copiap\u00f3 / entidad CAF a validar", "proveedor": "Orion Seguros Generales", "cobertura": "PDBI / OAR", "activo": "Copiapo PV Solar & BESS Plant", "moneda": "USD", "prima_neta": 614863.85, "total_usd": 614863.85, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Copiap\u00f3 / entidad CAF a validar", "proveedor": "Orion Seguros Generales", "cobertura": "TPL / RC", "activo": "Copiapo PV Solar & BESS Plant", "moneda": "USD", "prima_neta": 8455.0, "total_usd": 8900.0, "observaciones": "Valor tomado del template TPL.", "estado": "", "tax_id": "", "status": "Pendiente"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Estepa I PV Solar & BESS Plant / entidad CAF a validar", "proveedor": "Orion Seguros Generales", "cobertura": "PDBI / OAR", "activo": "Estepa I PV Solar & BESS Plant", "moneda": "USD", "prima_neta": 528972.64, "total_usd": 528972.64, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "", "status": "CAF Creado"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Estepa I PV Solar & BESS Plant / entidad CAF a validar", "proveedor": "Orion Seguros Generales", "cobertura": "TPL / RC", "activo": "Estepa I PV Solar & BESS Plant", "moneda": "USD", "prima_neta": 14897.805, "total_usd": 15681.9, "observaciones": "Valor tomado del template TPL.", "estado": "", "tax_id": "", "status": "Pendiente"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "ESTEPA SOLAR SPA", "proveedor": "Orion Seguros Generales", "cobertura": "PDBI / OAR", "activo": "Estepa II BESS Plant", "moneda": "USD", "prima_neta": 282755.91, "total_usd": 282755.91, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "77.102.125-6", "status": "CAF Creado"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "ESTEPA SOLAR SPA", "proveedor": "Orion Seguros Generales", "cobertura": "TPL / RC", "activo": "Estepa II BESS Plant", "moneda": "USD", "prima_neta": 0.0, "total_usd": 0.0, "observaciones": "Valor tomado del template TPL.", "estado": "", "tax_id": "77.102.125-6", "status": "Pendiente"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Javiera SpA", "proveedor": "Orion Seguros Generales", "cobertura": "PDBI / OAR", "activo": "Javiera PV Solar Plant", "moneda": "USD", "prima_neta": 188190.502436, "total_usd": 188190.502436, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "76.376.635-7", "status": "CAF Creado"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Javiera SpA", "proveedor": "Orion Seguros Generales", "cobertura": "TPL / RC", "activo": "Javiera PV Solar Plant", "moneda": "USD", "prima_neta": 11780.513, "total_usd": 12400.54, "observaciones": "Valor tomado del template TPL.", "estado": "", "tax_id": "76.376.635-7", "status": "CAF Creado"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Parque Solar Fotovoltaico Sol Del Desierto SpA", "proveedor": "Orion Seguros Generales", "cobertura": "PDBI / OAR", "activo": "Sol del Desierto PV Solar Plant", "moneda": "USD", "prima_neta": 347793.914611, "total_usd": 347793.914611, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "76.364.344-1", "status": "CAF Creado"}, {"caf_num": "BPCL1-01301", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Chile", "entidad": "Parque Solar Fotovoltaico Sol Del Desierto SpA", "proveedor": "Orion Seguros Generales", "cobertura": "TPL / RC", "activo": "Sol del Desierto PV Solar Plant", "moneda": "USD", "prima_neta": 13380.199, "total_usd": 14084.42, "observaciones": "Valor tomado del template TPL.", "estado": "", "tax_id": "76.364.344-1", "status": "CAF Creado"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Mexico", "entidad": "Vega Solar 6 Sapi de C.V", "proveedor": "Mapfre M\u00e9xico, S.A.", "cobertura": "PDBI / OAR", "activo": "Guajiro PV Solar Plant", "moneda": "USD", "prima_neta": 124865.342818, "total_usd": 124865.342818, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "VSS160623CI0", "status": "Pendiente"}, {"caf_num": "BPMX1-00633", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Mexico", "entidad": "Vega Solar 6 Sapi de C.V", "proveedor": "Grupo Mexicano de Seguros S.A. de C.V.", "cobertura": "PVT", "activo": "Guajiro PV Solar Plant", "moneda": "USD", "prima_neta": 9131.0, "total_usd": 9611.578947, "observaciones": "Valor tomado del template PV&T.", "estado": "", "tax_id": "VSS160623CI0", "status": "CAF Creado"}, {"caf_num": "BPMX1-00633", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Mexico", "entidad": "Vega Solar 6 Sapi de C.V", "proveedor": "Grupo Mexicano de Seguros S.A. de C.V.", "cobertura": "TPL / RC", "activo": "Guajiro PV Solar Plant", "moneda": "USD", "prima_neta": 7349.9999, "total_usd": 7736.842, "observaciones": "Valor tomado del template TPL.", "estado": "", "tax_id": "VSS160623CI0", "status": "CAF Creado"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Mexico", "entidad": "LA PIMIENTA SOLAR, S. DE R.L. DE C.V", "proveedor": "Mapfre M\u00e9xico, S.A.", "cobertura": "PDBI / OAR", "activo": "La Pimienta PV Solar Plant", "moneda": "USD", "prima_neta": 546373.367849, "total_usd": 546373.367849, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "PSO180823GLO", "status": "Pendiente"}, {"caf_num": "BPMX1-00633", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Mexico", "entidad": "LA PIMIENTA SOLAR, S. DE R.L. DE C.V", "proveedor": "Grupo Mexicano de Seguros S.A. de C.V.", "cobertura": "PVT", "activo": "La Pimienta PV Solar Plant", "moneda": "USD", "prima_neta": 41435.0, "total_usd": 43615.789474, "observaciones": "Valor tomado del template PV&T.", "estado": "", "tax_id": "PSO180823GLO", "status": "CAF Creado"}, {"caf_num": "BPMX1-00633", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Mexico", "entidad": "LA PIMIENTA SOLAR, S. DE R.L. DE C.V", "proveedor": "Grupo Mexicano de Seguros S.A. de C.V.", "cobertura": "TPL / RC", "activo": "La Pimienta PV Solar Plant", "moneda": "USD", "prima_neta": 29399.9996, "total_usd": 30947.368, "observaciones": "Valor tomado del template TPL.", "estado": "", "tax_id": "PSO180823GLO", "status": "CAF Creado"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Uruguay", "entidad": "Jolipark S.A", "proveedor": "Mapfre Uruguay Seguros S.A.", "cobertura": "PDBI / OAR", "activo": "Del Litoral PV Solar Plant", "moneda": "USD", "prima_neta": 23118.039271, "total_usd": 24835.641600000003, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "217145160014", "status": "Pendiente"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "PRUY2-00107", "fecha_pr": "18.06.2026", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Uruguay", "entidad": "Jolipark S.A", "proveedor": "Seguros Sura S.A.", "cobertura": "PVT", "activo": "Del Litoral PV Solar Plant", "moneda": "USD", "prima_neta": 3651.0, "total_usd": 3906.57, "observaciones": "Fronting fee 7% UY.", "estado": "", "tax_id": "217145160014", "status": "PR Creada"}, {"caf_num": "No es necesario por monto bajo USD20k", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "PRUY2-00106", "fecha_pr": "18.06.2026", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Uruguay", "entidad": "Jolipark S.A", "proveedor": "SBI Seguros Uruguay S.A.", "cobertura": "TPL / RC", "activo": "Del Litoral PV Solar Plant", "moneda": "USD", "prima_neta": 5631.7045, "total_usd": 6025.923815, "observaciones": "Sin CAF necesario por monto bajo USD22k. Fronting fee 7% UY.", "estado": "", "tax_id": "217145160014", "status": "PR Creada"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Uruguay", "entidad": "Colidim S.A", "proveedor": "Mapfre Uruguay Seguros S.A.", "cobertura": "PDBI / OAR", "activo": "El Naranjal PV Solar Plant", "moneda": "USD", "prima_neta": 96580.907588, "total_usd": 103756.5946, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "217034060011", "status": "Pendiente"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "18.06.2026 - No hay fondos en cuenta, esperando respuesta de Malcolm.", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Uruguay", "entidad": "Colidim S.A", "proveedor": "Seguros Sura S.A.", "cobertura": "PVT", "activo": "El Naranjal PV Solar Plant", "moneda": "USD", "prima_neta": 15345.0, "total_usd": 16419.15, "observaciones": "Sin fondos. Esperando respuesta de Malcolm (FP&A).", "estado": "", "tax_id": "217034060011", "status": "Pendiente"}, {"caf_num": "No es necesario por monto bajo USD20k", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "PRUY1-00135", "fecha_pr": "18.06.2026 - No hay fondos en cuenta, esperando respuesta de Malcolm.", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Uruguay", "entidad": "Colidim S.A", "proveedor": "SBI Seguros Uruguay S.A.", "cobertura": "TPL / RC", "activo": "El Naranjal PV Solar Plant", "moneda": "USD", "prima_neta": 11518.294, "total_usd": 12324.57458, "observaciones": "Sin fondos. Esperando FP&A. Sin CAF necesario.", "estado": "", "tax_id": "217034060011", "status": "PR Creada"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Colombia", "entidad": "Atlas Renewable Energy Colombia Execution SAS", "proveedor": "MAPFRE Seguros Generales de Colombia S.A.", "cobertura": "PDBI / OAR", "activo": "ShangriLa PV Solar Plant", "moneda": "USD", "prima_neta": 261572.910014, "total_usd": 281007.038, "observaciones": "Valor tomado del template PD&BI.", "estado": "", "tax_id": "9017886318", "status": "Pendiente"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Colombia", "entidad": "Atlas Renewable Energy Colombia Execution SAS", "proveedor": "Allianz Colombia S.A. (Colombia)", "cobertura": "PVT", "activo": "ShangriLa PV Solar Plant", "moneda": "USD", "prima_neta": 22422.0, "total_usd": 23991.54, "observaciones": "Fronting fee 7% CO.", "estado": "", "tax_id": "9017886318", "status": "Pendiente"}, {"caf_num": "", "fecha_caf": "", "aprobacion_caf": "", "pr_num": "", "fecha_pr": "", "aprobacion_pr": "", "po_num": "", "envio_po": "", "contabilizada": "", "pais": "Colombia", "entidad": "Atlas Renewable Energy Colombia Execution SAS", "proveedor": "Allianz Colombia S.A. (Colombia)", "cobertura": "TPL / RC", "activo": "ShangriLa PV Solar Plant", "moneda": "USD", "prima_neta": 29400.0, "total_usd": 31458.0, "observaciones": "Fronting fee 7% CO.", "estado": "", "tax_id": "9017886318", "status": "Pendiente"}], "do": [{"num": "1", "documento": "Primary Extension 1", "billed_party": "GIP Helios Holding Luxco S.\u00e0 r.l.", "invoice_ref": "UFIMP2350341 005-001-1", "cobertura": "Primary D&O \u2013 Additional premium (policy period extension)", "periodo": "6 Oct 2024 \u2013 30 Oct 2024", "moneda": "USD", "monto": 6386.61, "estado": "Paid", "comentario": "", "atlas_comment": "Awaiting proof of payment", "responsable": "Isaias/ Nayeska"}, {"num": "2", "documento": "Primary D&O Extension 2", "billed_party": "GIP Helios Holding Luxco S.\u00e0 r.l.", "invoice_ref": "UFIMP2350341 006-001-1", "cobertura": "Primary D&O \u2013 Additional premium (policy period extension)", "periodo": "30 Oct 2024 \u2013 30 Nov 2024", "moneda": "USD", "monto": 7684.93, "estado": "Paid", "comentario": "", "atlas_comment": "Awaiting proof of payment", "responsable": "Isaias/ Nayeska"}, {"num": "3", "documento": "Excess D&O Extension 1", "billed_party": "GIP Helios Holding Luxco S.\u00e0 r.l.", "invoice_ref": "UFIMP2350342 002-001-1", "cobertura": "First Excess D&O \u2013 Additional premium (policy period extension)", "periodo": "6 Oct 2024 \u2013 30 Oct 2024", "moneda": "USD", "monto": 1912.57, "estado": "Paid", "comentario": "", "atlas_comment": "Awaiting proof of payment", "responsable": "Isaias/ Nayeska"}, {"num": "4", "documento": "Excess D&O Extension 2", "billed_party": "GIP Helios Holding Luxco S.\u00e0 r.l.", "invoice_ref": "UFIMP2350342 003-002-1", "cobertura": "First Excess D&O \u2013 Additional premium (policy period extension)", "periodo": "30 Oct 2024 \u2013 30 Nov 2024", "moneda": "USD", "monto": 2301.37, "estado": "Paid", "comentario": "", "atlas_comment": "Awaiting proof of payment", "responsable": "Isaias/ Nayeska"}, {"num": "5", "documento": "Chile Local D&O Extension 1", "billed_party": "Atlas Development Chile SpA", "invoice_ref": "Policy Endorsement 0023138", "cobertura": "Chile Local D&O \u2013 Extension premium (incl. VAT)", "periodo": "Extended to 30 Oct 2024", "moneda": "USD", "monto": 203.49, "estado": "Due", "comentario": "PO generated - awaiting confirmation of payment.", "atlas_comment": "PO generated - awaiting for confirmation of payment.", "responsable": "Isaias/ Nayeska"}, {"num": "6", "documento": "Colombia 2023 Renewal", "billed_party": "GIP Helios Holding Luxco S.\u00e0 r.l.", "invoice_ref": "UFIMP2350341 003-002-1", "cobertura": "Colombia Local D&O \u2013 Annual premium incl. local tax", "periodo": "6 Oct 2023 \u2013 5 Oct 2024", "moneda": "USD", "monto": 2978.62, "estado": "Due", "comentario": "Awaiting internal confirmation of payment", "atlas_comment": "Awaiting internal confirmation of payment", "responsable": "Isaias/ Nayeska"}, {"num": "7", "documento": "DB INVM UFIMP2550456", "billed_party": "GIP Helios Holding Luxco S.\u00e0 r.l.", "invoice_ref": "UFIMP2550456 001-1", "cobertura": "Primary Directors & Officers Liability \u2013 Premium for the period", "periodo": "1 Dec 2025 \u2013 30 Nov 2026", "moneda": "USD", "monto": 64206.79, "estado": "Paid", "comentario": "", "atlas_comment": "PRES1-0019232 paid June 19th", "responsable": "Jonder / Carlos Dappo"}, {"num": "8", "documento": "DB INVM UFIMP2550457", "billed_party": "GIP Helios Holding Luxco S.\u00e0 r.l.", "invoice_ref": "UFIMP2550457 001-1", "cobertura": "First Excess D&O Liability \u2013 Premium for the period", "periodo": "1 Dec 2025 \u2013 30 Nov 2026", "moneda": "USD", "monto": 55187.13, "estado": "Paid", "comentario": "", "atlas_comment": "PRES1-0019232 paid June 19th", "responsable": "Jonder / Carlos Dappo"}, {"num": "9", "documento": "DB INVM UFIMP2550458", "billed_party": "GIP Helios Holding Luxco S.\u00e0 r.l.", "invoice_ref": "UFIMP2550458 001-1", "cobertura": "Second Excess D&O Liability \u2013 Premium for the period", "periodo": "1 Dec 2025 \u2013 30 Nov 2026", "moneda": "USD", "monto": 9469.34, "estado": "Paid", "comentario": "", "atlas_comment": "PRES1-0019232 paid June 19th", "responsable": "Jonder / Carlos Dappo"}, {"num": "10", "documento": "Chile Local D&O 2024 AIG Renewal", "billed_party": "Atlas Renewable Energy Chile SpA", "invoice_ref": "Policy 0020116345", "cobertura": "Chile Local D&O \u2013 Annual renewal premium", "periodo": "1 Dec 2024 \u2013 30 Nov 2025", "moneda": "USD", "monto": 3570.0, "estado": "Due", "comentario": "PRCL1-01077. To be paid June 18th", "atlas_comment": "To be paid June 18th", "responsable": ""}, {"num": "11", "documento": "Mexico Local D&O 2024 AIG Renewal", "billed_party": "Atlas Renewable Energy Uruguay S.A.*", "invoice_ref": "DYG-000000887-0001774-001", "cobertura": "Local D&O \u2013 Installment payment", "periodo": "Not specified", "moneda": "USD", "monto": 4099.2, "estado": "Due", "comentario": "Is this uruguay or mexico? Confirmar con correos de Jennie", "atlas_comment": "Confirmar entidad correcta", "responsable": ""}, {"num": "12", "documento": "Brasil Local D&O", "billed_party": "Brasil Atlas Com", "invoice_ref": "POL-087372026010310000498 (002)", "cobertura": "Brasil local D&O", "periodo": "Nov 2025 - Nov 2026", "moneda": "R$", "monto": 23799.49, "estado": "Due", "comentario": "", "atlas_comment": "PR pending", "responsable": ""}], "fup": [{"activo": "BESS del Desierto", "pais": "Chile", "riesgo": "EW", "asegurador": "Orion", "certificado": "No", "poliza_emitida": "Emitida", "iblou": "OK", "rblou": "OK", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "Not sure we need LE and BLOU for Early Works.", "comentario_atlas": "OK"}, {"activo": "Boa Sorte", "pais": "Brasil", "riesgo": "PDBI", "asegurador": "Starr", "certificado": "No", "poliza_emitida": "No", "iblou": "", "rblou": "NA", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Boa Sorte", "pais": "Brasil", "riesgo": "TPL", "asegurador": "Fator", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": "Certificate of insurance issued"}, {"activo": "Casa Blanca", "pais": "Brasil", "riesgo": "TPL", "asegurador": "Fator", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": "Certificate of insurance issued"}, {"activo": "Casa Blanca", "pais": "Brasil", "riesgo": "PDBI", "asegurador": "Starr", "certificado": "No", "poliza_emitida": "No", "iblou": "", "rblou": "NA", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Draco", "pais": "Brasil", "riesgo": "TPL", "asegurador": "Fator", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": "Certificate of insurance issued"}, {"activo": "Draco", "pais": "Brasil", "riesgo": "PDBI", "asegurador": "Starr", "certificado": "No", "poliza_emitida": "No", "iblou": "", "rblou": "NA", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Chungungo", "pais": "Chile", "riesgo": "PDBI", "asegurador": "Orion", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Chungungo", "pais": "Chile", "riesgo": "TPL", "asegurador": "Orion", "certificado": "Yes", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Del litoral", "pais": "Uruguay", "riesgo": "PDBI", "asegurador": "Mapfre", "certificado": "Yes", "poliza_emitida": "No", "iblou": "Yes", "rblou": "", "lender_ins": "Yes", "lender_rein": "", "po": "", "invoice": "", "comentario_willis": "RBLOU under review by LIA and Lenders", "comentario_atlas": ""}, {"activo": "Del litoral", "pais": "Uruguay", "riesgo": "PV&T", "asegurador": "SBI", "certificado": "Yes", "poliza_emitida": "Yes", "iblou": "Yes", "rblou": "", "lender_ins": "Yes", "lender_rein": "", "po": "", "invoice": "", "comentario_willis": "RBLOU under review by LIA and Lenders", "comentario_atlas": ""}, {"activo": "Del litoral", "pais": "Uruguay", "riesgo": "TPL", "asegurador": "SBI", "certificado": "Yes", "poliza_emitida": "No", "iblou": "Yes", "rblou": "", "lender_ins": "Yes", "lender_rein": "", "po": "", "invoice": "", "comentario_willis": "RBLOU under review by LIA and Lenders", "comentario_atlas": ""}, {"activo": "Estepa I", "pais": "Chile", "riesgo": "PDBI", "asegurador": "Orion", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Estepa I", "pais": "Chile", "riesgo": "TPL", "asegurador": "Orion", "certificado": "Yes", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Estepa II", "pais": "Chile", "riesgo": "PDBI", "asegurador": "Orion", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Campano", "pais": "Colombia", "riesgo": "CAR", "asegurador": "", "certificado": "Yes", "poliza_emitida": "Yes", "iblou": "", "rblou": "", "lender_ins": "N/A", "lender_rein": "N/A", "po": "", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": "Paid"}, {"activo": "Shangri-La", "pais": "Colombia", "riesgo": "PDBI", "asegurador": "Mapfre", "certificado": "Yes", "poliza_emitida": "No", "iblou": "", "rblou": "", "lender_ins": "", "lender_rein": "", "po": "", "invoice": "No", "comentario_willis": "I-RBLOU under review by LIA and Lenders", "comentario_atlas": ""}, {"activo": "Shangri-La", "pais": "Colombia", "riesgo": "PVT", "asegurador": "La Previsora", "certificado": "Yes", "poliza_emitida": "Yes", "iblou": "", "rblou": "", "lender_ins": "", "lender_rein": "", "po": "", "invoice": "No", "comentario_willis": "I-RBLOU under review by LIA and Lenders", "comentario_atlas": ""}, {"activo": "Jacarandá", "pais": "Brasil", "riesgo": "TPL", "asegurador": "Fator", "certificado": "Yes", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "", "lender_rein": "NA", "po": "PR in process", "invoice": "Yes", "comentario_willis": "Certificate of insurance issued", "comentario_atlas": ""}, {"activo": "Jacarandá", "pais": "Brasil", "riesgo": "PDBI", "asegurador": "Starr", "certificado": "Yes", "poliza_emitida": "No", "iblou": "", "rblou": "", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Javiera", "pais": "Chile", "riesgo": "PDBI", "asegurador": "Orion", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Javiera", "pais": "Chile", "riesgo": "TPL", "asegurador": "Orion", "certificado": "Yes", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "La Pimienta", "pais": "Mexico", "riesgo": "PDBI", "asegurador": "Mapfre", "certificado": "Yes", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "NA", "lender_rein": "NA", "po": "", "invoice": "", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "La Pimienta", "pais": "Mexico", "riesgo": "PV&T", "asegurador": "Imbursa Seguros", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "NA", "lender_rein": "NA", "po": "", "invoice": "", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "La Pimienta", "pais": "Mexico", "riesgo": "TPL", "asegurador": "Imbursa Seguros", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "NA", "lender_rein": "NA", "po": "", "invoice": "", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Luiz Carlos", "pais": "Brasil", "riesgo": "TPL", "asegurador": "Fator", "certificado": "Yes", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "Certificate of insurance issued", "comentario_atlas": ""}, {"activo": "Luiz Carlos", "pais": "Brasil", "riesgo": "PDBI", "asegurador": "Starr", "certificado": "Yes", "poliza_emitida": "No", "iblou": "", "rblou": "", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Naranjal", "pais": "Uruguay", "riesgo": "PDBI", "asegurador": "Mapfre", "certificado": "Yes", "poliza_emitida": "No", "iblou": "Yes", "rblou": "", "lender_ins": "Yes", "lender_rein": "Yes", "po": "", "invoice": "", "comentario_willis": "RBLOU under review by LIA and Lenders", "comentario_atlas": ""}, {"activo": "Naranjal", "pais": "Uruguay", "riesgo": "PV&T", "asegurador": "SBI", "certificado": "Yes", "poliza_emitida": "Yes", "iblou": "Yes", "rblou": "", "lender_ins": "Yes", "lender_rein": "Yes", "po": "", "invoice": "", "comentario_willis": "RBLOU under review by LIA and Lenders", "comentario_atlas": ""}, {"activo": "Naranjal", "pais": "Uruguay", "riesgo": "TPL", "asegurador": "SBI", "certificado": "Yes", "poliza_emitida": "No", "iblou": "Yes", "rblou": "", "lender_ins": "Yes", "lender_rein": "Yes", "po": "", "invoice": "", "comentario_willis": "RBLOU under review by LIA and Lenders", "comentario_atlas": ""}, {"activo": "Sol del Desierto", "pais": "Chile", "riesgo": "PDBI", "asegurador": "Orion", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Sol del Desierto", "pais": "Chile", "riesgo": "TPL", "asegurador": "Orion", "certificado": "Yes", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "N/A", "lender_rein": "N/A", "po": "No", "invoice": "No", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Vega Solar", "pais": "Mexico", "riesgo": "PDBI", "asegurador": "Mapfre", "certificado": "Yes", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "NA", "lender_rein": "NA", "po": "", "invoice": "", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Vega Solar", "pais": "Mexico", "riesgo": "PV&T", "asegurador": "Imbursa Seguros", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "NA", "lender_rein": "NA", "po": "", "invoice": "", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Vega Solar", "pais": "Mexico", "riesgo": "TPL", "asegurador": "Imbursa Seguros", "certificado": "No", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "NA", "lender_rein": "NA", "po": "", "invoice": "", "comentario_willis": "", "comentario_atlas": ""}, {"activo": "Vista Alegre", "pais": "Brasil", "riesgo": "TPL", "asegurador": "Fator", "certificado": "Yes", "poliza_emitida": "No", "iblou": "NA", "rblou": "NA", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "Certificate of insurance issued", "comentario_atlas": ""}, {"activo": "Vista Alegre", "pais": "Brasil", "riesgo": "PDBI", "asegurador": "Starr", "certificado": "Yes", "poliza_emitida": "No", "iblou": "", "rblou": "NA", "lender_ins": "", "lender_rein": "", "po": "PR in process", "invoice": "Yes", "comentario_willis": "", "comentario_atlas": ""}]};
+
+// Working copy
+let data = JSON.parse(JSON.stringify(RAW_DATA));
+let selected = null;
+
+// ── UTILS ──
+const flags = {Brazil:'🇧🇷',Chile:'🇨🇱',Mexico:'🇲🇽',Uruguay:'🇺🇾',Colombia:'🇨🇴'};
+const STATUSES = ['Pendiente','CAF Creado','CAF Aprobado','PR Creada','PO Enviada','Contabilizada'];
+const SCLS = {
+  'Pendiente':'pendiente','CAF Creado':'caf-creado','CAF Aprobado':'caf-aprobado',
+  'PR Creada':'pr-creada','PR Aprobada':'pr-aprobada','PO Enviada':'po-enviada',
+  'Contabilizada':'contabilizada','Sin CAF (PR Directa)':'sin-caf'
+};
+const BCOLS = {
+  'Pendiente':'col-pendiente','CAF Creado':'col-caf-creado','CAF Aprobado':'col-caf-aprobado',
+  'PR Creada':'col-pr-creada','PR Aprobada':'col-pr-creada',
+  'PO Enviada':'col-po-enviada','Contabilizada':'col-contabilizada'
+};
+const CCOLS = {Brazil:'#1DAF6F',Chile:'#1B6CA8',Mexico:'#E8970A',Uruguay:'#6D3FD8',Colombia:'#E8970A'};
+const SCOL  = {
+  'Pendiente':'#B8BDD0','CAF Creado':'#6D3FD8','CAF Aprobado':'#1B6CA8',
+  'PR Creada':'#E8970A','PO Enviada':'#1DAF6F','Contabilizada':'#0891B2'
+};
+
+function fmt(n) { return n ? '$' + Math.round(n).toLocaleString('en-US') : '—'; }
+function pill(s) { return `<span class="pill pill-${SCLS[s]||'pendiente'}">${s||'—'}</span>`; }
+function boolIcon(v) {
+  if(!v||v===''||v==='None') return '<span class="bool-na">—</span>';
+  const lv = v.toString().toLowerCase();
+  if(['yes','ok','emitida','paid'].includes(lv)) return '<span class="bool-yes">✓</span>';
+  if(['no','pendiente'].includes(lv))            return '<span class="bool-no">✗</span>';
+  if(['n/a','na'].includes(lv))                  return '<span class="bool-na">N/A</span>';
+  return `<span class="bool-pend">${v}</span>`;
+}
+function shortText(t, n=30) { return t && t.length > n ? t.slice(0,n)+'…' : (t||'—'); }
+
+// ── HEADER STATS ──
+function updateStats() {
+  const total = data.caf.reduce((a,r)=>a+(r.total_usd||0),0);
+  const po    = data.caf.filter(r=>r.status==='PO Enviada').length;
+  const due   = data.do.filter(r=>r.estado==='Due').length;
+  document.getElementById('hdr-usd').textContent = '$' + (total/1e6).toFixed(2) + 'M';
+  document.getElementById('hdr-caf').textContent = data.caf.length;
+  document.getElementById('hdr-po').textContent  = po;
+  document.getElementById('hdr-due').textContent = due;
+}
+
+// ── TABS ──
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    const id = tab.dataset.panel;
+    document.getElementById('panel-'+id).classList.add('active');
+    if(id==='tabla') renderTable();
+    if(id==='do') renderDO();
+    if(id==='fup') renderFUP();
+    if(id==='overview') renderOverview();
+  });
+});
+
+// ── KANBAN ──
+function filteredCAF() {
+  const p = (document.getElementById('f-pais')||{value:''}).value;
+  const c = (document.getElementById('f-cob')||{value:''}).value;
+  const s = ((document.getElementById('f-search')||{value:''}).value||'').toLowerCase();
+  return data.caf.filter(r =>
+    (!p || r.pais===p) &&
+    (!c || r.cobertura===c) &&
+    (!s || r.activo.toLowerCase().includes(s) || r.entidad.toLowerCase().includes(s))
+  );
+}
+
+function renderKanban() {
+  const board = document.getElementById('kanban-board');
+  const rows  = filteredCAF();
+  const cols  = {};
+  STATUSES.forEach(s => cols[s]=[]);
+  rows.forEach(r => (cols[r.status]||cols['Pendiente']).push(r));
+
+  board.innerHTML = STATUSES.map(status => {
+    const items = cols[status]||[];
+    const colCls = BCOLS[status]||'col-pendiente';
+    return `
+    <div class="k-col ${colCls}">
+      <div class="k-header">
+        <span>${status}</span>
+        <span class="k-count">${items.length}</span>
+      </div>
+      <div class="k-body">
+        ${items.length===0 ? '<div class="k-empty">Sin registros</div>' :
+          items.map(r => {
+            const gi = data.caf.indexOf(r);
+            return `<div class="k-card${selected===gi?' selected':''}" onclick="selectCard(${gi})" id="kcard-${gi}">
+              <div class="k-site"><span class="k-flag">${flags[r.pais]||''}</span>${r.activo}</div>
+              <div class="k-cov">${r.cobertura}</div>
+              <div class="k-amt">${fmt(r.total_usd)}</div>
+            </div>`;
+          }).join('')
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function clearFilters() {
+  ['f-pais','f-cob','f-search'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  renderKanban();
+}
+
+// ── TABLE ──
+function renderTable() {
+  const s = ((document.getElementById('ft-search')||{}).value||'').toLowerCase();
+  const p = (document.getElementById('ft-pais')||{}).value||'';
+  const st= (document.getElementById('ft-status')||{}).value||'';
+  const rows = data.caf.filter(r =>
+    (!p||r.pais===p) && (!st||r.status===st) &&
+    (!s||JSON.stringify(r).toLowerCase().includes(s))
+  );
+  document.getElementById('tbody-main').innerHTML = rows.map(r => {
+    const gi = data.caf.indexOf(r);
+    const cc = 'ctag-'+r.pais;
+    return `<tr onclick="selectCard(${gi})" style="cursor:pointer" class="${selected===gi?'selected':''}">
+      <td><span class="ctag ${cc}">${flags[r.pais]||''} ${r.pais}</span></td>
+      <td title="${r.activo}" style="font-weight:500">${shortText(r.activo,28)}</td>
+      <td title="${r.entidad}" style="color:var(--ink2)">${shortText(r.entidad.replace(' / entidad CAF a validar',''),26)}</td>
+      <td>${r.cobertura}</td>
+      <td title="${r.proveedor}" style="color:var(--ink3)">${shortText(r.proveedor.replace(' Seguradora','').replace(' Seguros Generales',''),20)}</td>
+      <td class="mono" style="color:var(--ink2)">${r.caf_num||'—'}</td>
+      <td class="mono" style="color:var(--ink3)">${r.pr_num ? r.pr_num.split('\n')[0]+(r.pr_num.includes('\n')?'…':'') : '—'}</td>
+      <td class="mono" style="color:var(--ink3)">${r.po_num ? r.po_num.split(';')[0]+(r.po_num.includes(';')?'…':'') : '—'}</td>
+      <td style="font-weight:600;color:var(--blue)">${fmt(r.total_usd)}</td>
+      <td>${pill(r.status)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── D&O ──
+function renderDO() {
+  document.getElementById('tbody-do').innerHTML = data.do.map(r => `
+    <tr>
+      <td style="color:var(--ink4)">${r.num}</td>
+      <td style="font-weight:500">${r.documento}</td>
+      <td title="${r.billed_party}" style="color:var(--ink2)">${shortText(r.billed_party,26)}</td>
+      <td class="mono" style="color:var(--ink3);font-size:10px">${r.invoice_ref}</td>
+      <td title="${r.cobertura}" style="color:var(--ink2)">${shortText(r.cobertura,30)}</td>
+      <td style="color:var(--ink3)">${r.periodo}</td>
+      <td style="font-weight:600;color:var(--blue)">${r.moneda} ${r.monto.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td>${r.estado==='Paid'
+        ? '<span class="pill pill-paid">✓ Pagado</span>'
+        : '<span class="pill pill-due">⚠ Pendiente</span>'}</td>
+      <td title="${r.atlas_comment}" style="color:var(--ink3)">${shortText(r.atlas_comment,34)}</td>
+    </tr>`).join('');
+}
+
+// ── FUP ──
+function renderFUP() {
+  document.getElementById('tbody-fup').innerHTML = data.fup.filter(r=>r.activo).map(r => `
+    <tr>
+      <td style="font-weight:500">${r.activo}</td>
+      <td>${flags[r.pais]||''} <span style="color:var(--ink3)">${r.pais||'—'}</span></td>
+      <td><span class="pill pill-caf-creado" style="font-size:10px">${r.riesgo}</span></td>
+      <td style="color:var(--ink2)">${r.asegurador||'—'}</td>
+      <td>${boolIcon(r.poliza_emitida)}</td>
+      <td>${boolIcon(r.iblou)}</td>
+      <td>${boolIcon(r.rblou)}</td>
+      <td>${boolIcon(r.lender_ins)}</td>
+      <td style="color:var(--ink3);font-size:11px">${r.po||'—'}</td>
+      <td>${boolIcon(r.invoice)}</td>
+      <td title="${r.comentario_willis||r.comentario_atlas}" style="color:var(--ink3);font-size:11px">${shortText(r.comentario_willis||r.comentario_atlas,36)}</td>
+    </tr>`).join('');
+}
+
+// ── OVERVIEW ──
+function renderOverview() {
+  const total = data.caf.reduce((a,r)=>a+(r.total_usd||0),0);
+  const po    = data.caf.filter(r=>r.status==='PO Enviada').length;
+  const due   = data.do.filter(r=>r.estado==='Due').length;
+  const noPol = data.fup.filter(r=>r.poliza_emitida==='No'||r.poliza_emitida==='Pendiente').length;
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card blue">
+      <div class="kpi-num">${fmt(total)}</div>
+      <div class="kpi-label">Total USD en primas</div>
+      <div class="kpi-sub">59 registros · 5 países</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-num" style="color:var(--green)">${po}</div>
+      <div class="kpi-label">POs enviadas</div>
+      <div class="kpi-sub">Pendientes de contabilizar</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-num" style="color:var(--red)">${due}</div>
+      <div class="kpi-label">D&O sin pagar</div>
+      <div class="kpi-sub">Pagos con status "Due"</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-num" style="color:var(--amber)">${noPol}</div>
+      <div class="kpi-label">Pólizas sin emitir</div>
+      <div class="kpi-sub">FUP Willis · operativos</div>
+    </div>`;
+
+  const byCountry = {};
+  data.caf.forEach(r=>{if(!byCountry[r.pais])byCountry[r.pais]=0;byCountry[r.pais]+=(r.total_usd||0);});
+  const maxC = Math.max(...Object.values(byCountry));
+  document.getElementById('bars-country').innerHTML = Object.entries(byCountry).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`
+    <div class="bar-row">
+      <div class="bar-label">${flags[c]||''} ${c}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxC*100).toFixed(1)}%;background:${CCOLS[c]||'#888'}"></div></div>
+      <div class="bar-val">${fmt(v)}</div>
+    </div>`).join('');
+
+  const bySt = {};
+  data.caf.forEach(r=>{if(!bySt[r.status])bySt[r.status]=0;bySt[r.status]++;});
+  const maxS = Math.max(...Object.values(bySt));
+  document.getElementById('bars-status').innerHTML = Object.entries(bySt).map(([s,v])=>`
+    <div class="bar-row">
+      <div class="bar-label" style="font-size:10.5px">${s}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxS*100).toFixed(1)}%;background:${SCOL[s]||'#888'}"></div></div>
+      <div class="bar-val">${v}</div>
+    </div>`).join('');
+
+  const alerts = [];
+  if(data.caf.some(r=>r.observaciones&&r.observaciones.includes('fondos')||r.fecha_pr&&r.fecha_pr.includes('Malcolm')))
+    alerts.push(`<div class="alert-card amber"><div class="alert-icon">⚠️</div><div><strong>Uruguay — Naranjal (Colidim)</strong><br>Sin fondos en cuenta. Esperando respuesta de Malcolm (FP&A) para transferencia intercompany. Centros Oracle: 511300002 / 611800002.</div></div>`);
+  const doDue = data.do.filter(r=>r.estado==='Due');
+  if(doDue.length)
+    alerts.push(`<div class="alert-card red"><div class="alert-icon">🔴</div><div><strong>${doDue.length} pagos D&O pendientes</strong><br>${doDue.map(r=>r.documento).join(' · ')}</div></div>`);
+  const cafPend = data.caf.filter(r=>r.status==='Pendiente').length;
+  if(cafPend)
+    alerts.push(`<div class="alert-card violet"><div class="alert-icon">📋</div><div><strong>${cafPend} registros sin CAF iniciado</strong><br>Incluye Chile/Uruguay/Colombia (regla &lt;$22k aplica) y México pendientes de revisión.</div></div>`);
+
+  document.getElementById('alerts-container').innerHTML = alerts.join('') || '<p style="color:var(--ink4);font-size:12px">Sin alertas críticas activas.</p>';
+}
+
+// ── CARD DETAIL ──
+function selectCard(idx) {
+  selected = idx;
+  document.querySelectorAll('.k-card').forEach(c=>c.classList.remove('selected'));
+  const el = document.getElementById('kcard-'+idx);
+  if(el) el.classList.add('selected');
+  renderDetail(idx);
+}
+
+function renderDetail(idx) {
+  const r = data.caf[idx];
+  if(!r) return;
+
+  const steps = [
+    {n:'CAF', date:r.fecha_caf, aprov:r.aprobacion_caf},
+    {n:'PR',  date:r.fecha_pr,  aprov:r.aprobacion_pr},
+    {n:'PO',  date:r.envio_po,  aprov:''},
+    {n:r.pais==='Brazil'?'Portal Proveedores':'Procure to Pay', date:r.contabilizada, aprov:''},
+  ];
+  const stepIdx = {
+    'Contabilizada':4,'PO Enviada':3,'PO Generada':3,
+    'PR Aprobada':2,'PR Creada':2,'CAF Aprobado':1,'CAF Creado':1
+  }[r.status] ?? 0;
+
+  document.getElementById('chat-msgs').style.display='none';
+  document.getElementById('detail-container').innerHTML = `
+    <div class="detail-pane" id="detail-pane">
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:12px">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;color:var(--ink);line-height:1.3">${r.activo}</div>
+          <div style="font-size:11px;color:var(--ink3);margin-top:3px">${flags[r.pais]||''} ${r.pais} · ${r.cobertura}</div>
+        </div>
+        <button class="close-btn" onclick="closeDetail()">×</button>
+      </div>
+      ${r.fecha_pr&&r.fecha_pr.includes('Malcolm') ? '<div class="oracle-alert">⚠️ Sin fondos Oracle — contactar FP&A para intercompany.</div>' : ''}
+      <div class="d-money-row">
+        <div class="d-money-box">
+          <div class="d-money-num">${fmt(r.total_usd)}</div>
+          <div class="d-money-label">Total USD</div>
+        </div>
+        <div class="d-money-box">
+          <div class="d-money-num" style="font-size:14px">${pill(r.status)}</div>
+          <div class="d-money-label">Estado actual</div>
+        </div>
+      </div>
+      <div class="d-section-title">Entidad / Proveedor</div>
+      <div class="d-field"><div class="d-label">Razón social</div><div class="d-val" style="font-size:11px">${r.entidad.replace(' / entidad CAF a validar','')}</div></div>
+      <div class="d-field"><div class="d-label">Aseguradora</div><div class="d-val">${r.proveedor}</div></div>
+      ${r.tax_id ? `<div class="d-field"><div class="d-label">Tax ID</div><div class="d-val mono">${r.tax_id}</div></div>` : ''}
+      <div class="d-section-title">Proceso de pago</div>
+      <div class="process-track">
+        ${steps.map((s,i)=>{
+          const done=i<stepIdx, active=i===stepIdx;
+          const cls=done?'done':active?'active':'todo';
+          const dt=s.date&&s.date!==''?s.date:'—';
+          const ap=s.aprov&&s.aprov!==''?` → Aprobado: ${s.aprov}`:'';
+          return `<div class="p-step">
+            <div class="p-dot ${cls}">${done?'✓':i+1}</div>
+            <div><div class="p-name">${s.n}</div><div class="p-detail">${dt}${ap}</div></div>
+          </div>`;
+        }).join('')}
+      </div>
+      ${r.caf_num&&r.caf_num.length<30 ? `<div class="d-field"><div class="d-label">CAF N°</div><div class="d-val mono" style="color:var(--blue)">${r.caf_num}</div></div>` : ''}
+      ${r.pr_num ? `<div class="d-field"><div class="d-label">PR(s)</div><div class="d-val mono" style="font-size:10px;color:var(--ink2)">${r.pr_num.replace(/\n/g,' · ').slice(0,80)}${r.pr_num.length>80?'…':''}</div></div>` : ''}
+      ${r.po_num ? `<div class="d-field"><div class="d-label">PO(s)</div><div class="d-val mono" style="font-size:10px;color:var(--green)">${r.po_num.slice(0,80)}${r.po_num.length>80?'…':''}</div></div>` : ''}
+      ${r.observaciones ? `<div class="d-field" style="margin-top:8px"><div class="d-label">Observaciones</div><div class="d-val" style="font-size:11px;color:var(--ink2)">${r.observaciones}</div></div>` : ''}
+      <button class="detail-btn" onclick="prefillChat('${r.activo.replace(/'/g,"\'")}','${r.status}')">
+        💬 Preguntar sobre este activo
+      </button>
+    </div>`;
+}
+
+function closeDetail() {
+  document.getElementById('detail-container').innerHTML='';
+  document.getElementById('chat-msgs').style.display='flex';
+  selected=null;
+  document.querySelectorAll('.k-card').forEach(c=>c.classList.remove('selected'));
+}
+
+function prefillChat(activo, status) {
+  closeDetail();
+  document.getElementById('chat-input').value=`¿Qué sigue para "${activo}"? Estado actual: ${status}`;
+  document.getElementById('chat-input').focus();
+}
+
+// ── AI CHAT ──
+const SYS = `Eres un asistente experto en el seguimiento de pagos de primas de seguros para Atlas Renewable Energy (energías renovables en LATAM).
+
+DATOS CARGADOS:
+- 59 registros CAF: Brasil(30), Chile(14), México(6), Uruguay(6), Colombia(3)
+- Total: $8.6M USD. Estados: CAF Creado(35), CAF Aprobado(6), PR Creada(4), PO Enviada(3), Pendiente(11)
+- 12 pagos D&O: 7 pagados, 5 pendientes. 44 registros FUP Willis.
+
+REGLAS DEL PROCESO:
+1. Todos los países necesitan CAF EXCEPTO Chile, Uruguay, Colombia si contrato < USD 22,000 → van directo a PR
+2. Flujo: CAF → aprobación CAF → PR → aprobación PR → PO → envío PO
+3. Brasil: subir PO + invoices al portal de proveedores. Resto: Procure to Pay
+4. Oracle centros: 511300002 y 611800002. Sin fondos → contactar FP&A intercompany
+5. Uruguay Naranjal (Colidim): bloqueado sin fondos, esperando Malcolm (FP&A)
+6. Fronting fee UY/Colombia: 7% sobre prima neta
+
+ACTIVOS Y ESTADOS:
+${JSON.stringify(RAW_DATA.caf.map(r=>({a:r.activo,p:r.pais,s:r.status,caf:r.caf_num,pr:r.pr_num?r.pr_num.split('\n')[0]:'',po:r.po_num?r.po_num.split(';')[0]:'',usd:Math.round(r.total_usd),cob:r.cobertura})))}
+
+Responde en español, de forma concisa. Usa bullet points cuando ayude a la claridad.`;
+
+const history = [];
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const btn   = document.getElementById('send-btn');
+  const msg   = input.value.trim();
+  if(!msg) return;
+  addMsg('user', msg);
+  history.push({role:'user',content:msg});
+  input.value=''; input.style.height='auto';
+  btn.disabled=true;
+  const loading = addMsg('ai','<div class="loading-dots"><span></span><span></span><span></span></div>',true);
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:SYS,messages:history})
+    });
+    const d = await res.json();
+    const reply = d.content?.[0]?.text||'Sin respuesta.';
+    loading.querySelector('.msg-bubble').innerHTML = reply
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/
+/g,'<br>');
+    history.push({role:'assistant',content:reply});
+  } catch(e) {
+    loading.querySelector('.msg-bubble').textContent='Error de conexión con la API.';
+  }
+  btn.disabled=false;
+}
+
+function addMsg(role, html, raw=false) {
+  const wrap = document.getElementById('chat-msgs');
+  const now  = new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+  const el   = document.createElement('div');
+  el.className=`msg ${role}`;
+  el.innerHTML=`<div class="msg-bubble">${raw?html:html.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div><div class="msg-time">${now}</div>`;
+  wrap.appendChild(el);
+  wrap.scrollTop=wrap.scrollHeight;
+  return el;
+}
+
+function sendHint(el) {
+  document.getElementById('chat-input').value=el.textContent.trim();
+  sendMessage();
+}
+
+// ── FILTER EVENTS ──
+document.addEventListener('DOMContentLoaded', () => {
+  ['f-pais','f-cob'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('change',renderKanban);
+  });
+  const fs=document.getElementById('f-search');
+  if(fs) fs.addEventListener('input',renderKanban);
+  const fts=document.getElementById('ft-search');
+  if(fts) fts.addEventListener('input',renderTable);
+  const ftp=document.getElementById('ft-pais');
+  if(ftp) ftp.addEventListener('change',renderTable);
+  const ftst=document.getElementById('ft-status');
+  if(ftst) ftst.addEventListener('change',renderTable);
+  updateStats();
+  renderKanban();
+});
+</script>
+</body>
+</html>
